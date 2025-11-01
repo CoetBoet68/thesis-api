@@ -1,0 +1,87 @@
+from __future__ import annotations
+from typing import Optional, Dict, Any, List
+from fastapi import APIRouter, Body, Request
+from pydantic import BaseModel, Field
+from app.core.config import JIRA_BASE_URL, jira_headers
+from app.http.client import call_upstream
+from app.http.response import passthrough_with_meta
+
+router = APIRouter()
+
+class SearchBody(BaseModel):
+    jql: str
+    startAt: int = 0
+    maxResults: int = 50
+    fields: Optional[List[str]] = None
+    expand: Optional[List[str]] = None
+    fieldsByKeys: Optional[bool] = False
+
+class IssueCreateFields(BaseModel):
+    project: Dict[str, str]
+    summary: str
+    issuetype: Dict[str, str]
+
+class IssueCreateBody(BaseModel):
+    fields: IssueCreateFields
+
+class CommentBody(BaseModel):
+    body: str | Dict[str, Any]
+
+class CommentsListBody(BaseModel):
+    issue_id: str
+    orderBy: Optional[str] = None
+    startAt: Optional[int] = None
+    maxResults: Optional[int] = None
+    expand: Optional[str] = None
+
+@router.post("/issues:search", summary="Search issues (POST body)")
+async def search(request: Request, body: SearchBody = Body(...)):
+    url = f"{JIRA_BASE_URL}/rest/api/3/search/jql"
+    params: Dict[str, Any] = {
+        "jql": body.jql,
+        "startAt": body.startAt,
+        "maxResults": body.maxResults,
+    }
+    if body.fields is not None: params["fields"] = ",".join(body.fields)
+    if body.expand is not None: params["expand"] = ",".join(body.expand)
+    if body.fieldsByKeys is not None: params["fieldsByKeys"] = str(body.fieldsByKeys).lower()
+    resp, upstream_ms, retries = await call_upstream("GET", url, headers=jira_headers(), params=params)
+    return await passthrough_with_meta(resp, service="jira", endpoint="issues:search",
+                                       upstream_ms=upstream_ms, total_ms=upstream_ms,
+                                       retries=retries, trace_id=request.headers.get("x-trace-id",""))
+
+@router.post("/issues:create", summary="Create issue")
+async def create_issue(request: Request, body: IssueCreateBody = Body(...)):
+    url = f"{JIRA_BASE_URL}/rest/api/3/issue"
+    resp, upstream_ms, retries = await call_upstream("POST", url, headers=jira_headers(), json=body.dict())
+    return await passthrough_with_meta(resp, service="jira", endpoint="issues:create",
+                                       upstream_ms=upstream_ms, total_ms=upstream_ms,
+                                       retries=retries, trace_id=request.headers.get("x-trace-id",""))
+
+@router.post("/issues/comments:list", summary="List comments for an issue")
+async def list_comments(request: Request, body: CommentsListBody = Body(...)):
+    url = f"{JIRA_BASE_URL}/rest/api/3/issue/{body.issue_id}/comment"
+    params: Dict[str, Any] = {}
+    if body.orderBy is not None: params["orderBy"] = body.orderBy
+    if body.startAt is not None: params["startAt"] = str(body.startAt)
+    if body.maxResults is not None: params["maxResults"] = str(body.maxResults)
+    if body.expand is not None: params["expand"] = body.expand
+    resp, upstream_ms, retries = await call_upstream("GET", url, headers=jira_headers(), params=params)
+    return await passthrough_with_meta(resp, service="jira", endpoint="issues/comments:list",
+                                       upstream_ms=upstream_ms, total_ms=upstream_ms,
+                                       retries=retries, trace_id=request.headers.get("x-trace-id",""))
+
+@router.post("/issues/comments:add", summary="Add comment")
+async def add_comment(request: Request, issue_id: str = Body(...), payload: CommentBody = Body(...)):
+    url = f"{JIRA_BASE_URL}/rest/api/3/issue/{issue_id}/comment"
+    body = payload.body
+    if isinstance(body, str):
+        body = {
+            "type": "doc",
+            "version": 1,
+            "content": [{"type": "paragraph", "content": [{"type": "text", "text": body}]}],
+        }
+    resp, upstream_ms, retries = await call_upstream("POST", url, headers=jira_headers(), json={"body": body})
+    return await passthrough_with_meta(resp, service="jira", endpoint="issues/comments:add",
+                                       upstream_ms=upstream_ms, total_ms=upstream_ms,
+                                       retries=retries, trace_id=request.headers.get("x-trace-id",""))
