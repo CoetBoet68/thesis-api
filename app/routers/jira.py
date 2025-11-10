@@ -2,6 +2,9 @@ from __future__ import annotations
 from typing import Optional, Dict, Any, List
 from fastapi import APIRouter, Body, Request
 from pydantic import BaseModel, Field
+from pydantic.v1 import validator
+from datetime import date
+
 from app.core.config import JIRA_BASE_URL, jira_headers
 from app.http.client import call_upstream
 from app.http.response import passthrough_with_meta
@@ -9,12 +12,38 @@ from app.http.response import passthrough_with_meta
 router = APIRouter()
 
 class SearchBody(BaseModel):
-    jql: str
-    startAt: int = 0
+    text: Optional[str] = None
+    created_from: Optional[date] = None
+    created_to: Optional[date] = None
+    issue_types: Optional[List[str]] = None
+
+    nextPageToken: Optional[str] = None
     maxResults: int = 50
+
     fields: Optional[List[str]] = None
     expand: Optional[List[str]] = None
-    fieldsByKeys: Optional[bool] = False
+
+    @validator("maxResults")
+    def cap_max(cls, v: int) -> int:
+        return min(max(v, 1), 100)
+
+def _q(s: str) -> str:
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+def _build_jql(b: SearchBody) -> str:
+    clauses: List[str] = []
+    if b.text:
+        clauses.append(f'text ~ {_q(b.text)}')
+    if b.created_from:
+        clauses.append(f'created >= "{b.created_from.isoformat()}"')
+    if b.created_to:
+        clauses.append(f'created <= "{b.created_to.isoformat()}"')
+    if b.issue_types:
+        items = ", ".join(_q(x) for x in b.issue_types)
+        clauses.append(f'issuetype in ({items})')
+    if clauses:
+        return " AND ".join(clauses) + " ORDER BY created DESC"
+    return "ORDER BY created DESC"
 
 class IssueCreateFields(BaseModel):
     project: Dict[str, str]
@@ -34,21 +63,35 @@ class CommentsListBody(BaseModel):
     maxResults: Optional[int] = None
     expand: Optional[str] = None
 
+
 @router.post("/issues:search", summary="Search issues (POST body)")
 async def search(request: Request, body: SearchBody = Body(...)):
     url = f"{JIRA_BASE_URL}/rest/api/3/search/jql"
+    jql = _build_jql(body)
+
     params: Dict[str, Any] = {
-        "jql": body.jql,
-        "startAt": body.startAt,
+        "jql": jql,
         "maxResults": body.maxResults,
     }
-    if body.fields is not None: params["fields"] = ",".join(body.fields)
-    if body.expand is not None: params["expand"] = ",".join(body.expand)
-    if body.fieldsByKeys is not None: params["fieldsByKeys"] = str(body.fieldsByKeys).lower()
+    if body.nextPageToken:
+        params["nextPageToken"] = body.nextPageToken
+    if body.fields:
+        params["fields"] = ",".join(body.fields)     # CSV per GET variant
+    if body.expand:
+        params["expand"] = ",".join(body.expand)     # CSV per GET variant
+
     resp, upstream_ms, retries = await call_upstream("GET", url, headers=jira_headers(), params=params)
-    return await passthrough_with_meta(resp, service="jira", endpoint="issues:search",
-                                       upstream_ms=upstream_ms, total_ms=upstream_ms,
-                                       retries=retries, trace_id=request.headers.get("x-trace-id",""))
+
+    return await passthrough_with_meta(
+        resp,
+        service="jira",
+        endpoint="issues:search",
+        upstream_ms=upstream_ms,
+        total_ms=upstream_ms,
+        retries=retries,
+        trace_id=request.headers.get("x-trace-id", ""),
+    )
+
 
 @router.post("/issues:create", summary="Create issue")
 async def create_issue(request: Request, body: IssueCreateBody = Body(...)):
