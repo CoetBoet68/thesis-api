@@ -9,7 +9,6 @@ from app.routers.jira import router as jira_router
 from app.routers.github import router as github_router
 from app.routers.gcal import router as gcal_router
 from app.telemetry import log, bind_req_ctx, clear_req_ctx, configure_logging
-from app.http.client import get_client
 
 configure_logging()
 BASIC_USER = os.getenv("API_BASIC_USER", "admin")
@@ -62,7 +61,6 @@ async def trace_and_time(request: Request, call_next: Callable[[Request], Awaita
 
 @app.get("/healthz", include_in_schema=False)
 async def healthz():
-    client = get_client()
     return PlainTextResponse("ok")
 
 app.include_router(jira_router, prefix="/jira", tags=["jira"], dependencies=[Depends(verify_basic_auth)])

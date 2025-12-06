@@ -1,7 +1,11 @@
 import os, time, json
 from typing import Optional, Dict, Any
+
+from dotenv import load_dotenv
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
+
+load_dotenv()
 
 GOOGLE_TOKEN_SCOPES = os.getenv("GOOGLE_TOKEN_SCOPES", "https://www.googleapis.com/auth/calendar")
 GOOGLE_SA_KEY_JSON = os.getenv("GOOGLE_SA_KEY_JSON", "")
@@ -17,7 +21,6 @@ def _load_sa_info() -> Dict[str, Any]:
         data = json.loads(GOOGLE_SA_KEY_JSON)
     except json.JSONDecodeError as e:
         raise RuntimeError(f"GOOGLE_SA_KEY_JSON is not valid JSON: {e}") from e
-    # ensure required fields
     for k in ("type","project_id","private_key_id","private_key","client_email"):
         if not data.get(k):
             raise RuntimeError(f"GOOGLE_SA_KEY_JSON missing field: {k}")
