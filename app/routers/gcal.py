@@ -18,9 +18,9 @@ class GCalListBody(BaseModel):
     timeMin: Optional[str] = Field(None, description="RFC3339")
     timeMax: Optional[str] = Field(None, description="RFC3339")
     q: Optional[str] = None
-    singleEvents: Optional[bool] = None
+    singleEvents: Optional[bool] = True
     orderBy: Optional[str] = None
-    maxResults: Optional[int] = Field(None, ge=1, le=2500)
+    maxResults: Optional[int] = 30
     pageToken: Optional[str] = None
 
 
