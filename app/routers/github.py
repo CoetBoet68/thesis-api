@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Any
 
-from dotenv import load_dotenv
 from fastapi import APIRouter, Body, Request
 from pydantic import BaseModel, Field, validator
 
@@ -12,14 +11,11 @@ from app.http.response import passthrough_with_meta
 
 router = APIRouter()
 
+
 class PRGetBody(BaseModel):
     owner: str
     repo: str
     pull_number: int
-
-
-class PRCommentTop(BaseModel):
-    body: str
 
 
 class PRListBody(BaseModel):
@@ -54,12 +50,27 @@ class PRListBody(BaseModel):
             return v
         return "desc"
 
+
+class PRCommentCreateBody(BaseModel):
+    """
+    Body for /github/pulls/comments:create
+
+    {
+      "owner": "meedio",
+      "repo": "thesis-bert",
+      "pull_number": 1,
+      "body": "Please add more tests."
+    }
+    """
+    owner: str
+    repo: str
+    pull_number: int
+    body: str
+
+
 @router.post("/pulls:get", summary="Get pull request")
 async def get_pull(request: Request, body: PRGetBody = Body(...)):
-    owner = body.owner
-    repo = body.repo
-
-    url = f"https://api.github.com/repos/{owner}/{repo}/pulls/{body.pull_number}"
+    url = f"https://api.github.com/repos/{body.owner}/{body.repo}/pulls/{body.pull_number}"
     resp, upstream_ms, retries = await call_upstream("GET", url, headers=github_headers())
     return await passthrough_with_meta(
         resp,
@@ -74,10 +85,7 @@ async def get_pull(request: Request, body: PRGetBody = Body(...)):
 
 @router.post("/pulls:list", summary="List pull requests")
 async def list_pulls(request: Request, body: PRListBody = Body(...)):
-    owner = body.owner
-    repo = body.repo
-
-    url = f"https://api.github.com/repos/{owner}/{repo}/pulls"
+    url = f"https://api.github.com/repos/{body.owner}/{body.repo}/pulls"
     params: Dict[str, Any] = {}
 
     for k in ("state", "head", "base", "sort", "direction", "per_page", "page"):
@@ -102,14 +110,10 @@ async def list_pulls(request: Request, body: PRListBody = Body(...)):
 @router.post("/pulls/comments:create", summary="Comment on PR")
 async def comment_on_pr(
     request: Request,
-    owner: str = Body(...),
-    repo: str = Body(...),
-    pull_number: int = Body(...),
-    payload: PRCommentTop = Body(...),
+    body: PRCommentCreateBody = Body(...),
 ):
-
-    data = {"body": payload.dict()["body"]}
-    url = f"https://api.github.com/repos/{owner}/{repo}/issues/{pull_number}/comments"
+    url = f"https://api.github.com/repos/{body.owner}/{body.repo}/issues/{body.pull_number}/comments"
+    data = {"body": body.body}
 
     resp, upstream_ms, retries = await call_upstream(
         "POST", url, headers=github_headers(), json=data
