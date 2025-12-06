@@ -24,15 +24,11 @@ class GCalListBody(BaseModel):
     pageToken: Optional[str] = None
 
 
-class When(BaseModel):
-    dateTime: str = Field(..., example="2025-10-01T10:00:00Z")
-
-
 class GCalEventCreate(BaseModel):
     calendarId: str = Field("primary")
     summary: str = Field(..., example="Team Sync")
-    start: When
-    end: When
+    start: str = Field(..., example="2025-10-01T10:00:00Z")
+    end: str = Field(..., example="2025-10-01T10:00:00Z")
     location: Optional[str] = None
     attendees: Optional[List[Dict[str, str]]] = None
 
