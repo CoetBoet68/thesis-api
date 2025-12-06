@@ -83,8 +83,8 @@ def _normalize_order_by(order_by: Optional[str]) -> Optional[str]:
 
 
 def _normalize_event_times(body: GCalEventCreate) -> GCalEventCreate:
-    start_dt = _parse_rfc3339(body.start.dateTime)
-    end_dt = _parse_rfc3339(body.end.dateTime)
+    start_dt = _parse_rfc3339(body.start)
+    end_dt = _parse_rfc3339(body.end)
 
     if start_dt and end_dt:
         if start_dt > end_dt:
@@ -92,8 +92,8 @@ def _normalize_event_times(body: GCalEventCreate) -> GCalEventCreate:
         if start_dt == end_dt:
             end_dt = end_dt + timedelta(hours=1)
 
-        body.start.dateTime = _to_rfc3339(start_dt)
-        body.end.dateTime = _to_rfc3339(end_dt)
+        body.start = _to_rfc3339(start_dt)
+        body.end= _to_rfc3339(end_dt)
 
     return body
 
