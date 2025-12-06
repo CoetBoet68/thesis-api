@@ -137,9 +137,23 @@ async def create_event(request: Request, body: GCalEventCreate = Body(...)):
 
     url = f"https://www.googleapis.com/calendar/v3/calendars/{body.calendarId}/events"
     headers = await gcal_headers()
-    payload = body.dict(exclude={"calendarId"})  # upstream URL handles the calendar
 
-    resp, upstream_ms, retries = await call_upstream("POST", url, headers=headers, json=payload)
+    # Build payload in the shape Google expects
+    payload: Dict[str, Any] = {
+        "summary": body.summary,
+        "start": {"dateTime": body.start},
+        "end": {"dateTime": body.end},
+    }
+
+    # Optional fields – only include if present
+    if body.location:
+        payload["location"] = body.location
+    if body.attendees:
+        payload["attendees"] = body.attendees
+
+    resp, upstream_ms, retries = await call_upstream(
+        "POST", url, headers=headers, json=payload
+    )
     total_ms = upstream_ms
     trace_id = request.headers.get("x-trace-id", "")
     return await passthrough_with_meta(
