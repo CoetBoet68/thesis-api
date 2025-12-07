@@ -3,8 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any, List
 
-from dotenv import load_dotenv
-from fastapi import APIRouter, Body, Request, HTTPException, status
+from fastapi import APIRouter, Body, Request
 from pydantic import BaseModel, Field
 
 from app.core.config import gcal_headers
@@ -13,10 +12,11 @@ from app.http.response import passthrough_with_meta
 
 router = APIRouter()
 
+
 class GCalListBody(BaseModel):
     calendarId: str = Field("primary")
-    timeMin: Optional[str] = Field(None, description="RFC3339")
-    timeMax: Optional[str] = Field(None, description="RFC3339")
+    timeMin: Optional[str] = None
+    timeMax: Optional[str] = None
     q: Optional[str] = None
     singleEvents: Optional[bool] = True
     orderBy: Optional[str] = None
@@ -26,9 +26,9 @@ class GCalListBody(BaseModel):
 
 class GCalEventCreate(BaseModel):
     calendarId: str = Field("primary")
-    summary: str = Field(..., example="Team Sync")
-    start: str = Field(..., example="2025-10-01T10:00:00Z")
-    end: str = Field(..., example="2025-10-01T10:00:00Z")
+    summary: str
+    start: str
+    end: str
     location: Optional[str] = None
     attendees: Optional[List[Dict[str, str]]] = None
 
@@ -60,15 +60,18 @@ def _normalize_time_range(body: GCalListBody) -> GCalListBody:
     if tmin and tmax:
         if tmin > tmax:
             tmin, tmax = tmax, tmin
-        if tmin == tmax:
+        if tmin == tmax:  # avoid zero-length interval
             tmax = tmax + timedelta(hours=1)
+
     elif tmin and not tmax:
         tmax = tmin + timedelta(hours=1)
+
     elif tmax and not tmin:
         tmin = tmax - timedelta(hours=1)
 
-    if tmin and tmax:
+    if tmin:
         body.timeMin = _to_rfc3339(tmin)
+    if tmax:
         body.timeMax = _to_rfc3339(tmax)
 
     return body
@@ -93,75 +96,134 @@ def _normalize_event_times(body: GCalEventCreate) -> GCalEventCreate:
             end_dt = end_dt + timedelta(hours=1)
 
         body.start = _to_rfc3339(start_dt)
-        body.end= _to_rfc3339(end_dt)
+        body.end = _to_rfc3339(end_dt)
 
     return body
 
-@router.post("/events:list", summary="List events (POST body)")
-async def list_events(request: Request, body: GCalListBody = Body(...)):
+def _filter_event(ev: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "id": ev.get("id"),
+        "status": ev.get("status"),
+        "htmlLink": ev.get("htmlLink"),
+        "summary": ev.get("summary"),
+        "location": ev.get("location"),
+        "start": ev.get("start"),
+        "end": ev.get("end")
+    }
 
+@router.post("/events:list", summary="List events")
+async def list_events(request: Request, body: GCalListBody = Body(...)):
     body = _normalize_time_range(body)
     body.orderBy = _normalize_order_by(body.orderBy)
 
     url = f"https://www.googleapis.com/calendar/v3/calendars/{body.calendarId}/events"
-    params: Dict[str, Any] = {}
 
+    params: Dict[str, Any] = {}
     for key in ("timeMin", "timeMax", "q", "orderBy", "pageToken"):
-        v = getattr(body, key)
-        if v is not None:
-            params[key] = v
+        val = getattr(body, key)
+        if val is not None:
+            params[key] = val
 
     if body.singleEvents is not None:
         params["singleEvents"] = str(body.singleEvents).lower()
+
     if body.maxResults is not None:
         params["maxResults"] = str(body.maxResults)
 
     headers = await gcal_headers()
-    resp, upstream_ms, retries = await call_upstream("GET", url, headers=headers, params=params)
-    total_ms = request.state.__dict__.get("total_ms_hint", upstream_ms)  # fallback
-    trace_id = request.headers.get("x-trace-id", "")
+    upstream_resp, upstream_ms, retries = await call_upstream(
+        "GET", url, headers=headers, params=params
+    )
+
+    try:
+        raw = upstream_resp.json()
+    except Exception:
+        return await passthrough_with_meta(
+            upstream_resp.content,
+            upstream_resp.status_code,
+            service="gcal",
+            endpoint="events:list",
+            upstream_ms=upstream_ms,
+            total_ms=upstream_ms,
+            retries=retries,
+            trace_id=request.headers.get("x-trace-id", ""),
+        )
+
+    items = raw.get("items") or []
+
+    filtered = {
+        "events": [_filter_event(ev) for ev in items],
+        "nextPageToken": raw.get("nextPageToken"),
+    }
+
     return await passthrough_with_meta(
-        resp,
+        filtered,
+        upstream_resp.status_code,
         service="gcal",
         endpoint="events:list",
         upstream_ms=upstream_ms,
-        total_ms=total_ms,
+        total_ms=upstream_ms,
         retries=retries,
-        trace_id=trace_id,
+        trace_id=request.headers.get("x-trace-id", ""),
     )
 
 
-@router.post("/events:create", summary="Create event (POST)")
+# ================================================================
+# /events:create
+# ================================================================
+
+@router.post("/events:create", summary="Create event")
 async def create_event(request: Request, body: GCalEventCreate = Body(...)):
     body = _normalize_event_times(body)
 
     url = f"https://www.googleapis.com/calendar/v3/calendars/{body.calendarId}/events"
     headers = await gcal_headers()
 
-    # Build payload in the shape Google expects
     payload: Dict[str, Any] = {
         "summary": body.summary,
         "start": {"dateTime": body.start},
         "end": {"dateTime": body.end},
     }
 
-    # Optional fields – only include if present
     if body.location:
         payload["location"] = body.location
     if body.attendees:
         payload["attendees"] = body.attendees
 
-    resp, upstream_ms, retries = await call_upstream(
+    upstream_resp, upstream_ms, retries = await call_upstream(
         "POST", url, headers=headers, json=payload
     )
-    total_ms = upstream_ms
-    trace_id = request.headers.get("x-trace-id", "")
+
+    try:
+        raw = upstream_resp.json()
+    except Exception:
+        return await passthrough_with_meta(
+            upstream_resp.content,
+            upstream_resp.status_code,
+            service="gcal",
+            endpoint="events:create",
+            upstream_ms=upstream_ms,
+            total_ms=upstream_ms,
+            retries=retries,
+            trace_id=request.headers.get("x-trace-id", ""),
+        )
+
+    filtered = {
+        "id": raw.get("id"),
+        "htmlLink": raw.get("htmlLink"),
+        "status": raw.get("status"),
+        "summary": raw.get("summary"),
+        "start": raw.get("start"),
+        "end": raw.get("end"),
+    }
+
     return await passthrough_with_meta(
-        resp,
+        filtered,
+        upstream_resp.status_code,
         service="gcal",
         endpoint="events:create",
         upstream_ms=upstream_ms,
-        total_ms=total_ms,
+        total_ms=upstream_ms,
         retries=retries,
-        trace_id=trace_id,
+        trace_id=request.headers.get("x-trace-id", ""),
     )
