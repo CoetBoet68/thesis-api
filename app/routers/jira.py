@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Optional, Dict, Any, List
 
 from fastapi import APIRouter, Body, Request, HTTPException
@@ -63,6 +63,29 @@ class SearchBody(BaseModel):
     maxResults: int = 50
     fields: Optional[List[str]] = None
     expand: Optional[List[str]] = None
+
+    @validator("created_from", "created_to", pre=True)
+    def normalize_datetime_to_date(cls, v):
+        if v is None:
+            return v
+
+        if isinstance(v, date) and not isinstance(v, datetime):
+            return v
+
+        if isinstance(v, datetime):
+            return v.date()
+
+        if isinstance(v, str):
+            s = v
+            if s.endswith("Z"):
+                s = s[:-1] + "+00:00"
+
+            try:
+                dt = datetime.fromisoformat(s)
+                return dt.date()
+            except ValueError:
+                return date.fromisoformat(v)
+        return v
 
     @validator("maxResults")
     def cap_max(cls, v: int) -> int:
