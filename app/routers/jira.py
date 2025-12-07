@@ -4,8 +4,7 @@ from datetime import date, datetime
 from typing import Optional, Dict, Any, List
 
 from fastapi import APIRouter, Body, Request, HTTPException
-from pydantic import BaseModel
-from pydantic.v1 import validator
+from pydantic import BaseModel, field_validator, model_validator
 
 from app.core.config import (
     JIRA_BASE_URL,
@@ -54,6 +53,7 @@ def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[L
 
     return sorted(set(result))
 
+
 class SearchBody(BaseModel):
     text: Optional[str] = None
     created_from: Optional[date] = None
@@ -64,30 +64,62 @@ class SearchBody(BaseModel):
     fields: Optional[List[str]] = None
     expand: Optional[List[str]] = None
 
-    @validator("created_from", "created_to", pre=True)
-    def normalize_datetime_to_date(cls, v):
+    @model_validator(mode="before")
+    @classmethod
+    def handle_same_datetime(cls, values: Any) -> Any:
+        """
+        If the *raw* values for created_from and created_to are exactly the same,
+        drop created_to so we only filter on created_from.
+        This runs before field validation / type coercion.
+        """
+        if isinstance(values, dict):
+            cf = values.get("created_from")
+            ct = values.get("created_to")
+            if cf and ct and cf == ct:
+                values["created_to"] = None
+        return values
+
+    @field_validator("created_from", "created_to", mode="before")
+    @classmethod
+    def normalize_datetime_to_date(cls, v: Any) -> Any:
+        """
+        Allow full datetimes like `2025-12-07T23:59:59Z` and coerce them to dates,
+        so Pydantic doesn't throw `date_from_datetime_inexact`.
+        """
         if v is None:
             return v
 
+        # Already a pure date (not datetime)
         if isinstance(v, date) and not isinstance(v, datetime):
             return v
 
+        # Datetime -> date
         if isinstance(v, datetime):
             return v.date()
 
+        # String input
         if isinstance(v, str):
             s = v
+            # Handle trailing Z (UTC)
             if s.endswith("Z"):
                 s = s[:-1] + "+00:00"
 
+            # Try full datetime first
             try:
                 dt = datetime.fromisoformat(s)
                 return dt.date()
             except ValueError:
-                return date.fromisoformat(v)
+                # Fall back to plain date string
+                try:
+                    return date.fromisoformat(v)
+                except ValueError:
+                    # Let Pydantic raise its own error
+                    return v
+
         return v
 
-    @validator("maxResults")
+    @field_validator("maxResults")
+    @classmethod
     def cap_max(cls, v: int) -> int:
         return min(max(v, 1), 100)
 
@@ -133,6 +165,7 @@ def _extract_comment_text(node: dict) -> Optional[str]:
         return None
     return None
 
+
 @router.post("/issues:search", summary="Search issues (POST body)")
 async def search(request: Request, body: SearchBody = Body(...)):
     url = f"{JIRA_BASE_URL}/rest/api/3/search/jql"
@@ -176,6 +209,7 @@ async def search(request: Request, body: SearchBody = Body(...)):
         retries=retries,
         trace_id=request.headers.get("x-trace-id", ""),
     )
+
 
 class IssueCreateBody(BaseModel):
     project: Optional[str] = None
@@ -225,6 +259,7 @@ async def create_issue(request: Request, body: IssueCreateBody = Body(...)):
         retries=retries,
         trace_id=request.headers.get("x-trace-id", ""),
     )
+
 
 class CommentsListBody(BaseModel):
     issue_id: str
@@ -277,6 +312,7 @@ async def list_comments(request: Request, body: CommentsListBody = Body(...)):
         retries=retries,
         trace_id=request.headers.get("x-trace-id", ""),
     )
+
 
 class CommentAddBody(BaseModel):
     issue_id: str
