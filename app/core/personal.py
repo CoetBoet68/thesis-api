@@ -1,4 +1,5 @@
 """Authenticated bridge-only OAuth context. No credentials in bodies or ambient state."""
+
 from __future__ import annotations
 
 import base64
@@ -50,9 +51,11 @@ def _target(service: str, encoded: str) -> dict[str, str]:
     if not all(isinstance(value, str) and value for value in target.values()):
         raise ValueError
     if service == "github":
-        if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", target["owner"])
-                or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", target["repo"])
-                or target["repo"] in (".", "..")):
+        if (
+            not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", target["owner"])
+            or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", target["repo"])
+            or target["repo"] in (".", "..")
+        ):
             raise ValueError
     elif service == "jira":
         cloud = UUID(target["cloud_id"])
@@ -71,28 +74,30 @@ def _target(service: str, encoded: str) -> dict[str, str]:
 def _check_scope(access: PersonalAccess, body: dict) -> None:
     target = access.target
     if access.service == "github":
-        matches = all(isinstance(body.get(k), str) and body[k].lower() == target[k].lower()
-                      for k in ("owner", "repo"))
+        matches = all(
+            isinstance(body.get(k), str) and body[k].lower() == target[k].lower() for k in ("owner", "repo")
+        )
     elif access.service == "gcal":
         matches = body.get("calendarId") == target["calendar_id"]
     else:
         project = body.get("project", target["project"])
-        matches = (isinstance(project, str) and project.upper() == target["project"]
-                   and body.get("cloud_id", target["cloud_id"]) == target["cloud_id"]
-                   and "jql" not in body)
+        matches = (
+            isinstance(project, str)
+            and project.upper() == target["project"]
+            and body.get("cloud_id", target["cloud_id"]) == target["cloud_id"]
+            and "jql" not in body
+        )
     if not matches:
         raise HTTPException(403, "Request outside the selected provider resource.")
 
 
-async def _access(request: Request) -> PersonalAccess | None:
+async def _access(request: Request) -> PersonalAccess:
     # Registered route, never an externally supplied host/path or model output.
     parts = request.scope["route"].path.split("/")
     tokens = request.headers.getlist("X-Provider-Token")
     targets = request.headers.getlist("X-Provider-Target")
-    if parts[1] != "personal":
-        if tokens or targets:
-            raise HTTPException(400, "Personal context requires a personal route.")
-        return None
+    if len(parts) < 4 or parts[1] != "personal" or parts[2] not in _KEYS:
+        raise HTTPException(403, "Invalid provider route.")
 
     service = parts[2]
     try:
@@ -101,16 +106,19 @@ async def _access(request: Request) -> PersonalAccess | None:
         token = tokens[0]
         if not re.fullmatch(r"[A-Za-z0-9._~+/-]{1,12288}=*", token):
             raise ValueError
-        if service == "github" and token.startswith(("ghp_", "github_pat_", "ghr_")):
+        if service == "github" and token.startswith(("ghp_", "github_pat_", "ghr_", "ghs_")):
             raise ValueError
         connection = PersonalAccess(service, token, _target(service, targets[0]))
     except (ValueError, RecursionError):
         raise HTTPException(400, "Invalid personal provider context.") from None
-    body = await request.json()
+    try:
+        body = await request.json()
+    except (ValueError, RecursionError):
+        raise HTTPException(422, "Invalid provider request.") from None
     if not isinstance(body, dict):
         raise HTTPException(422, "Invalid provider request.")
     _check_scope(connection, body)
     return connection
 
 
-Provider = Annotated[PersonalAccess | None, Depends(_access)]
+Provider = Annotated[PersonalAccess, Depends(_access)]

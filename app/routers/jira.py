@@ -1,17 +1,12 @@
 from __future__ import annotations
 
-import os
 import re
 from datetime import date, datetime
-from typing import Optional, Dict, Any, List
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Body, Request, HTTPException
+from fastapi import APIRouter, Body, HTTPException, Request
 from pydantic import BaseModel, field_validator, model_validator
 
-from app.core.config import (
-    JIRA_BASE_URL,
-    jira_headers,
-)
 from app.core.personal import PersonalAccess, Provider
 from app.http.client import call_upstream
 from app.http.response import passthrough_with_meta
@@ -19,53 +14,30 @@ from app.http.response import passthrough_with_meta
 router = APIRouter()
 
 
-def _base_url(access: PersonalAccess | None) -> str:
-    if access:
-        return "https://api.atlassian.com/ex/jira/" + access.target["cloud_id"]
-    return JIRA_BASE_URL
+def _base_url(access: PersonalAccess) -> str:
+    return "https://api.atlassian.com/ex/jira/" + access.target["cloud_id"]
 
 
-def _configured_project(access: PersonalAccess | None = None) -> Optional[str]:
-    if access:
-        return access.target["project"]
-    project = os.getenv("JIRA_PROJECT_KEY")
-    if not project:
-        return None
-    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", project):
-        raise HTTPException(status_code=503, detail="Invalid Jira project configuration.")
-    return project.upper()
-
-
-async def _comment_url(issue_id: str, access: PersonalAccess | None) -> str:
-    project = _configured_project(access)
-    # Numeric IDs don't identify the project and are only safe in unscoped mode.
+async def _comment_url(issue_id: str, access: PersonalAccess) -> str:
+    project = access.target["project"]
+    # Numeric IDs and aliases cannot establish the selected project.
     key = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)-[1-9][0-9]*", issue_id)
-    if not key and not re.fullmatch(r"[1-9][0-9]*", issue_id):
-        raise HTTPException(status_code=400, detail="Invalid Jira issue key or ID.")
-    if project and (not key or key[1].upper() != project):
-        raise HTTPException(status_code=403, detail="Issue key outside the configured project.")
+    if not key or key[1].upper() != project:
+        raise HTTPException(403, "Issue key outside the selected project.")
     issue = f"{_base_url(access)}/rest/api/3/issue/{issue_id.upper()}"
-    if access:
-        # A previous key can still resolve after an issue moves to another project.
-        check, _, _ = await call_upstream("GET", issue, headers=access, params={"fields": "project"})
-        data = check.json()
-        current = ((data.get("fields") or {}).get("project") or {}).get("key")
-        if current != project or data.get("key") != issue_id.upper():
-            raise HTTPException(403, "Issue outside the selected project.")
+    # A previous key can still resolve after an issue moves to another project.
+    check, _, _ = await call_upstream("GET", issue, access=access, params={"fields": "project"})
+    data = check.json()
+    current = ((data.get("fields") or {}).get("project") or {}).get("key")
+    if current != project or data.get("key") != issue_id.upper():
+        raise HTTPException(403, "Issue outside the selected project.")
     return issue + "/comment"
 
 
-def _story_type() -> str:
-    name = (os.getenv("JIRA_STORY_TYPE") or "Feature").strip().capitalize()
-    if name not in ("Feature", "Story"):
-        raise HTTPException(status_code=503, detail="Invalid Jira story type configuration.")
-    return name
-
-
-def _normalize_issuetype_for_create(name: str, personal: bool = False) -> str:
+def _normalize_issuetype_for_create(name: str) -> str:
     key = (name or "").strip().lower()
     if key in ("story", "feature"):
-        return key.capitalize() if personal else _story_type()
+        return key.capitalize()
     if key == "bug":
         return "Bug"
     if key == "task":
@@ -73,7 +45,7 @@ def _normalize_issuetype_for_create(name: str, personal: bool = False) -> str:
     return "Task"
 
 
-def _normalize_issue_types_for_search(values: Optional[List[str]], personal: bool = False) -> Optional[List[str]]:
+def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[List[str]]:
     if not values:
         return None
 
@@ -88,7 +60,7 @@ def _normalize_issue_types_for_search(values: Optional[List[str]], personal: boo
             return None
 
         if key in ("story", "feature"):
-            result.append(key.capitalize() if personal else _story_type())
+            result.append(key.capitalize())
         elif key == "bug":
             result.append("Bug")
         elif key == "task":
@@ -174,31 +146,26 @@ def _q(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def _build_jql(b: SearchBody, access: PersonalAccess | None = None) -> str:
+def _build_jql(b: SearchBody, access: PersonalAccess) -> str:
     created_from = b.created_from
     created_to = b.created_to
     if created_from and created_to and created_from > created_to:
         created_from, created_to = created_to, created_from
 
-    clauses: List[str] = []
-    project = _configured_project(access)
-    if project:
-        clauses.append(f"project = {_q(project)}")
+    clauses = [f"project = {_q(access.target['project'])}"]
     if b.text:
-        clauses.append(f'text ~ {_q(b.text)}')
+        clauses.append(f"text ~ {_q(b.text)}")
     if created_from:
         clauses.append(f'created >= "{created_from.isoformat()}"')
     if created_to:
         clauses.append(f'created <= "{created_to.isoformat()}"')
 
-    normalized_types = _normalize_issue_types_for_search(b.issue_types, personal=access is not None)
+    normalized_types = _normalize_issue_types_for_search(b.issue_types)
     if normalized_types:
         items = ", ".join(_q(x) for x in normalized_types)
-        clauses.append(f'issuetype in ({items})')
+        clauses.append(f"issuetype in ({items})")
 
-    if clauses:
-        return " AND ".join(clauses) + " ORDER BY created DESC"
-    return "ORDER BY created DESC"
+    return " AND ".join(clauses) + " ORDER BY created DESC"
 
 
 def _extract_comment_text(node: dict) -> Optional[str]:
@@ -230,16 +197,18 @@ async def search(request: Request, access: Provider, body: SearchBody = Body(...
     if body.expand:
         params["expand"] = ",".join(body.expand)
 
-    upstream_resp, upstream_ms, retries = await call_upstream(
-        "GET", url, headers=access or jira_headers(), params=params
-    )
+    upstream_resp, upstream_ms, retries = await call_upstream("GET", url, access=access, params=params)
 
     raw = upstream_resp.json()
 
     # Enhanced search can omit a global total. Count this page in that case.
-    issues = raw.get("issues") or []
-    if access and any(not re.fullmatch(access.target["project"] + r"-[1-9][0-9]*", issue.get("key", ""))
-                      for issue in issues):
+    issues = raw.get("issues", [])
+    if not isinstance(issues, list) or any(
+        not isinstance(issue, dict)
+        or not isinstance(issue.get("key"), str)
+        or not re.fullmatch(access.target["project"] + r"-[1-9][0-9]*", issue["key"])
+        for issue in issues
+    ):
         raise HTTPException(502, "Unexpected project in provider response.")
     filtered = {
         "total": raw["total"] if raw.get("total") is not None else len(issues),
@@ -273,19 +242,10 @@ class IssueCreateBody(BaseModel):
 
 @router.post("/issues:create", summary="Create issue")
 async def create_issue(request: Request, access: Provider, body: IssueCreateBody = Body(...)):
-    project = _configured_project(access)
-    if project and body.project is not None and body.project.upper() != project:
-        raise HTTPException(status_code=403, detail="Project outside the configured scope.")
-    project_key = project or body.project
-    if not project_key:
-        raise HTTPException(
-            status_code=400,
-            detail="Project key must be provided.",
-        )
-
+    project_key = access.target["project"]
     url = f"{_base_url(access)}/rest/api/3/issue"
 
-    normalized_type = _normalize_issuetype_for_create(body.issuetype, personal=access is not None)
+    normalized_type = _normalize_issuetype_for_create(body.issuetype)
 
     fields: Dict[str, Any] = {
         "project": {"key": project_key},
@@ -295,9 +255,7 @@ async def create_issue(request: Request, access: Provider, body: IssueCreateBody
 
     payload = {"fields": fields}
 
-    upstream_resp, upstream_ms, retries = await call_upstream(
-        "POST", url, headers=access or jira_headers(), json=payload
-    )
+    upstream_resp, upstream_ms, retries = await call_upstream("POST", url, access=access, json=payload)
 
     raw = upstream_resp.json()
 
@@ -340,9 +298,7 @@ async def list_comments(request: Request, access: Provider, body: CommentsListBo
     if body.expand is not None:
         params["expand"] = body.expand
 
-    upstream_resp, upstream_ms, retries = await call_upstream(
-        "GET", url, headers=access or jira_headers(), params=params
-    )
+    upstream_resp, upstream_ms, retries = await call_upstream("GET", url, access=access, params=params)
 
     raw = upstream_resp.json()
 
@@ -398,7 +354,7 @@ async def add_comment(
         }
 
     upstream_resp, upstream_ms, retries = await call_upstream(
-        "POST", url, headers=access or jira_headers(), json={"body": body}
+        "POST", url, access=access, json={"body": body}
     )
 
     raw = upstream_resp.json()
