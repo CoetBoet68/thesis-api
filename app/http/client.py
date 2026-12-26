@@ -37,5 +37,5 @@ async def call_upstream(method: str, url: str, *, headers: Dict[str, str], param
     resp = await _request_with_retry(client, method, url, headers=headers, params=params, json=json)
     upstream_ms = round((time.perf_counter() - t0) * 1000, 2)
     retries = int(resp.headers.get("x-retry-attempts", "0")) if "x-retry-attempts" in resp.headers else 0
-    log.info("upstream.done", method=method, url=url, status=resp.status_code, upstream_ms=upstream_ms, retries=retries)
+    log.info("upstream.done", method=method, status=resp.status_code, upstream_ms=upstream_ms, retries=retries)
     return resp, upstream_ms, retries

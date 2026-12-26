@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import re
 from datetime import date, datetime
 from typing import Optional, Dict, Any, List
 
@@ -16,10 +18,37 @@ from app.http.response import passthrough_with_meta
 router = APIRouter()
 
 
+def _configured_project() -> Optional[str]:
+    project = os.getenv("JIRA_PROJECT_KEY")
+    if not project:
+        return None
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", project):
+        raise HTTPException(status_code=503, detail="Invalid Jira project configuration.")
+    return project.upper()
+
+
+def _comment_url(issue_id: str) -> str:
+    project = _configured_project()
+    # Numeric IDs don't identify the project and are only safe in unscoped mode.
+    key = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)-[1-9][0-9]*", issue_id)
+    if not key and not re.fullmatch(r"[1-9][0-9]*", issue_id):
+        raise HTTPException(status_code=400, detail="Invalid Jira issue key or ID.")
+    if project and (not key or key[1].upper() != project):
+        raise HTTPException(status_code=403, detail="Issue key outside the configured project.")
+    return f"{JIRA_BASE_URL}/rest/api/3/issue/{issue_id.upper()}/comment"
+
+
+def _story_type() -> str:
+    name = (os.getenv("JIRA_STORY_TYPE") or "Feature").strip().capitalize()
+    if name not in ("Feature", "Story"):
+        raise HTTPException(status_code=503, detail="Invalid Jira story type configuration.")
+    return name
+
+
 def _normalize_issuetype_for_create(name: str) -> str:
     key = (name or "").strip().lower()
     if key in ("story", "feature"):
-        return "Feature"
+        return _story_type()
     if key == "bug":
         return "Bug"
     if key == "task":
@@ -42,7 +71,7 @@ def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[L
             return None
 
         if key in ("story", "feature"):
-            result.append("Feature")
+            result.append(_story_type())
         elif key == "bug":
             result.append("Bug")
         elif key == "task":
@@ -135,6 +164,9 @@ def _build_jql(b: SearchBody) -> str:
         created_from, created_to = created_to, created_from
 
     clauses: List[str] = []
+    project = _configured_project()
+    if project:
+        clauses.append(f"project = {_q(project)}")
     if b.text:
         clauses.append(f'text ~ {_q(b.text)}')
     if created_from:
@@ -187,15 +219,17 @@ async def search(request: Request, body: SearchBody = Body(...)):
 
     raw = upstream_resp.json()
 
+    # Enhanced search can omit a global total. Count this page in that case.
+    issues = raw.get("issues") or []
     filtered = {
-        "total": raw.get("total", 0),
+        "total": raw["total"] if raw.get("total") is not None else len(issues),
         "issues": [
             {
                 "key": issue.get("key"),
                 "summary": (issue.get("fields") or {}).get("summary"),
                 "status": ((issue.get("fields") or {}).get("status") or {}).get("name"),
             }
-            for issue in raw.get("issues", [])
+            for issue in issues
         ],
     }
 
@@ -219,7 +253,10 @@ class IssueCreateBody(BaseModel):
 
 @router.post("/issues:create", summary="Create issue")
 async def create_issue(request: Request, body: IssueCreateBody = Body(...)):
-    project_key = body.project
+    project = _configured_project()
+    if project and body.project is not None and body.project.upper() != project:
+        raise HTTPException(status_code=403, detail="Project outside the configured scope.")
+    project_key = project or body.project
     if not project_key:
         raise HTTPException(
             status_code=400,
@@ -271,7 +308,7 @@ class CommentsListBody(BaseModel):
 
 @router.post("/issues/comments:list", summary="List comments for an issue")
 async def list_comments(request: Request, body: CommentsListBody = Body(...)):
-    url = f"{JIRA_BASE_URL}/rest/api/3/issue/{body.issue_id}/comment"
+    url = _comment_url(body.issue_id)
     params: Dict[str, Any] = {}
 
     if body.orderBy:
@@ -324,7 +361,7 @@ async def add_comment(
     request: Request,
     body_in: CommentAddBody = Body(...),
 ):
-    url = f"{JIRA_BASE_URL}/rest/api/3/issue/{body_in.issue_id}/comment"
+    url = _comment_url(body_in.issue_id)
 
     body = body_in.body
     if isinstance(body, str):

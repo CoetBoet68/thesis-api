@@ -5,6 +5,9 @@ _ctx: ContextVar[dict] = ContextVar("ctx", default={})
 
 def configure_logging():
     logging.basicConfig(stream=sys.stdout, level=logging.INFO)
+    # Default HTTP logs include raw paths, calendar IDs and query strings.
+    for name in ("uvicorn.access", "httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     structlog.configure(
         processors=[
             structlog.processors.add_log_level,
