@@ -16,7 +16,8 @@ with patch.dict(os.environ, clear=True), patch("dotenv.load_dotenv", return_valu
     from app import main
 
 AUTH = ("test-bridge", "test-password")
-GITHUB = {"owner": "example", "repo": "demo"}
+GITHUB = {"owner": "example", "installation_id": "71"}
+GH_REPO = {"owner": "example", "repo": "demo"}
 JIRA = {"cloud_id": "db3de831-6ab5-42ec-a52e-b758da755123", "project": "ABC"}
 GCAL = {"calendar_id": "test#holiday@group.v.calendar.google.com"}
 TOKEN = "mock-oauth-value"
@@ -25,6 +26,38 @@ TOKEN = "mock-oauth-value"
 def context(target, token=TOKEN):
     encoded = base64.urlsafe_b64encode(json.dumps(target).encode()).decode()
     return {"X-Provider-Token": token, "X-Provider-Target": encoded}
+
+
+def membership(*names, owner="example", kind="User", total=None):
+    rows = [
+        {"id": i, "owner": {"login": owner, "type": kind}, "name": name} for i, name in enumerate(names, 1)
+    ]
+    return {"total_count": len(rows) if total is None else total, "repositories": rows}
+
+
+def pull(number=9, repo="demo", owner="example", state="open"):
+    resource = f"https://api.github.com/repos/{owner}/{repo}"
+    return {
+        "html_url": f"https://github.com/{owner}/{repo}/pull/{number}",
+        "base": {"repo": {"full_name": f"{owner}/{repo}"}},
+        "pull_request": {"url": f"{resource}/pulls/{number}"},
+        "number": number,
+        "repository_url": resource,
+        "state": state,
+        "title": "Sample",
+        "private": "omit",
+    }
+
+
+def github_reply(request):
+    path = request.url.path
+    if path == "/user/installations/71/repositories":
+        return httpx.Response(200, json=membership("demo"))
+    if path.endswith("/pulls"):
+        return httpx.Response(200, json=[pull()])
+    if "/pulls/" in path:
+        return httpx.Response(200, json=pull(int(path.split("/")[-1])))
+    return httpx.Response(201, json={"body": json.loads(request.content)["body"]})
 
 
 class BridgeCase(unittest.TestCase):

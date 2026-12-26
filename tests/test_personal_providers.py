@@ -4,7 +4,19 @@ import asyncio
 import json
 
 import httpx
-from bridge_fixture import AUTH, GCAL, GITHUB, JIRA, TOKEN, BridgeCase, context, main
+from bridge_fixture import (
+    AUTH,
+    GCAL,
+    GH_REPO,
+    GITHUB,
+    JIRA,
+    TOKEN,
+    BridgeCase,
+    context,
+    github_reply,
+    main,
+    membership,
+)
 
 
 class PersonalProviders(BridgeCase):
@@ -12,7 +24,7 @@ class PersonalProviders(BridgeCase):
         path = "/personal/github/pulls:list"
         valid = context(GITHUB)
         for auth in (None, ("wrong", "auth")):
-            result = self.client.post(path, auth=auth, headers=valid, json=GITHUB)
+            result = self.client.post(path, auth=auth, headers=valid, json=GH_REPO)
             self.assertEqual(result.status_code, 401)
         for headers in [
             {},
@@ -32,11 +44,11 @@ class PersonalProviders(BridgeCase):
             context(GITHUB, "ghr_example"),
             context(GITHUB, "github_pat_example"),
         ]:
-            result = self.client.post(path, auth=AUTH, headers=headers, json=GITHUB)
+            result = self.client.post(path, auth=AUTH, headers=headers, json=GH_REPO)
             self.assertEqual(result.status_code, 400)
             self.assertNotIn(TOKEN, result.text)
         self.assertEqual(
-            self.client.post("/github/pulls:list", auth=AUTH, headers=valid, json=GITHUB).status_code, 404
+            self.client.post("/github/pulls:list", auth=AUTH, headers=valid, json=GH_REPO).status_code, 404
         )
         self.assertEqual(
             self.call("jira/issues:search", {**JIRA, "cloud_id": "../foreign"}, {}).status_code, 400
@@ -50,17 +62,18 @@ class PersonalProviders(BridgeCase):
             ("pulls:get", {"pull_number": 9}),
             ("pulls/comments:create", {"pull_number": 9, "body": "Hello"}),
         ]:
+            self.reply = github_reply
             for mismatch in [{"owner": "other"}, {"repo": "elsewhere"}]:
-                wrong = {**GITHUB, **body, **mismatch}
+                wrong = {**GH_REPO, **body, **mismatch}
                 self.assertEqual(self.call("github/" + endpoint, GITHUB, wrong).status_code, 403)
-            self.reply = lambda request: httpx.Response(200, json=[] if endpoint == "pulls:list" else {})
-            result = self.call("github/" + endpoint, GITHUB, {**GITHUB, **body})
-            self.assertEqual(result.status_code, 200)
+            result = self.call("github/" + endpoint, GITHUB, {**GH_REPO, **body})
+            self.assertEqual(result.status_code, 201 if endpoint.endswith(":create") else 200)
             self.assertEqual(result.headers["cache-control"], "no-store")
         self.assertEqual(
-            [str(r.url).split("?")[0] for r in self.calls],
+            [str(r.url).split("?")[0] for r in self.calls if "/repos/" in r.url.path],
             [
                 "https://api.github.com/repos/example/demo/pulls",
+                "https://api.github.com/repos/example/demo/pulls/9",
                 "https://api.github.com/repos/example/demo/pulls/9",
                 "https://api.github.com/repos/example/demo/issues/9/comments",
             ],
@@ -135,7 +148,11 @@ class PersonalProviders(BridgeCase):
 
     def test_parallel_requests_keep_tokens_and_cookies_separate(self):
         def reply(request):
-            return httpx.Response(200, json=[], headers={"Set-Cookie": "example=private"})
+            owner = request.headers["authorization"].split("oauth-")[-1]
+            if request.headers["authorization"] == "Bearer " + TOKEN:
+                owner = "example"
+            data = membership("demo", owner=owner) if request.url.path.endswith("/repositories") else []
+            return httpx.Response(200, json=data, headers={"Set-Cookie": "example=private"})
 
         self.reply = reply
 
@@ -147,39 +164,45 @@ class PersonalProviders(BridgeCase):
                 async def fetch(user):
                     target = {**GITHUB, "owner": user}
                     return await client.post(
-                        "/personal/github/pulls:list", json=target, headers=context(target, "oauth-" + user)
+                        "/personal/github/pulls:list",
+                        json={**GH_REPO, "owner": user},
+                        headers=context(target, "oauth-" + user),
                     )
 
                 return await asyncio.gather(fetch("one"), fetch("two"))
 
         self.assertEqual([response.status_code for response in asyncio.run(concurrent())], [200, 200])
-        self.assertEqual(self.call("github/pulls:list", GITHUB, GITHUB).status_code, 200)
-        self.assertEqual(len(self.calls), 3)
+        self.assertEqual(self.call("github/pulls:list", GITHUB, GH_REPO).status_code, 200)
+        self.assertEqual(len(self.calls), 6)
         for request in self.calls:
+            self.assertNotIn("cookie", request.headers)
+            if "/repos/" not in request.url.path:
+                continue
             owner = request.url.path.split("/")[2]
             token = TOKEN if owner == "example" else "oauth-" + owner
             self.assertEqual(request.headers["authorization"], "Bearer " + token)
             self.assertNotIn("cookie", request.headers)
 
     def test_no_owner_or_public_fallback_retries_redirects_or_private_errors(self):
+        target = {**GITHUB, "owner": "CoetBoet68"}
         repo = {"owner": "CoetBoet68", "repo": "thesis-api"}
         for status in (401, 302, 429, 500, 200):
             self.reply = lambda request: httpx.Response(
                 status, text="private-provider-error", headers={"location": "https://example.invalid/"}
             )
             endpoint = "github/pulls:list" if status == 401 else "github/pulls/comments:create"
-            result = self.call(endpoint, repo, {**repo, "pull_number": 1, "body": "test"})
+            result = self.call(endpoint, target, {**repo, "pull_number": 1, "body": "test"})
             self.assertEqual(result.status_code, status if status in (401, 429, 500) else 502)
             self.assertNotIn("private-provider-error", result.text)
         self.assertEqual(len(self.calls), 5)
         self.reply = lambda request: httpx.Response(200, json=[{"title": TOKEN}])
-        self.assertEqual(self.call("github/pulls:list", repo, repo).status_code, 502)
-        invalid = self.call("github/pulls:get", repo, {**repo, "pull_number": "private-input"})
+        self.assertEqual(self.call("github/pulls:list", target, repo).status_code, 502)
+        invalid = self.call("github/pulls:get", target, {**repo, "pull_number": "private-input"})
         self.assertEqual(invalid.status_code, 422)
         self.assertNotIn("private-input", invalid.text)
         for private in (
             TOKEN,
-            context(repo)["X-Provider-Target"],
+            context(target)["X-Provider-Target"],
             "private-provider-error",
             "private-input",
         ):

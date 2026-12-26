@@ -28,10 +28,14 @@ The trusted workspace server authenticates the user, resolves the active connect
 
 | Route prefix | POST actions under that prefix | Target fields |
 | --- | --- | --- |
-| `/personal/github/` | `pulls:list`, `pulls:get`, `pulls/comments:create` | `owner`, `repo` |
+| `/personal/github/` | `pulls:list`, `pulls:get`, `pulls/comments:create` | `owner`, `installation_id` |
 | `/personal/jira/` | `issues:search`, `issues:create`, `issues/comments:list`, `issues/comments:add` | `cloud_id`, `project` |
 | `/personal/gcal/` | `events:list`, `events:create` | `calendar_id` |
 
-GitHub bodies must match the selected `owner` and `repo`. Calendar bodies must supply the matching `calendarId`. Jira builds its own project-scoped query and verifies the current issue key and project before reading or adding comments.
+GitHub targets contain the account login and a positive decimal installation ID encoded as a string. Every GitHub body supplies the matching `owner`. Omit `repo` on `pulls:list` to search across the installation, or pass one repository basename to narrow the results. Lists default to open pull requests ordered by most recently updated. Each row includes its `repo`. Both `pulls:get` and `pulls/comments:create` require a repository and a positive `pull_number`. A comment is submitted only after GitHub confirms the matching pull request.
+
+On each call the service checks the [installation's accessible repositories](https://docs.github.com/en/rest/apps/installations#list-repositories-accessible-to-the-user-access-token) using the user's grant. Account-wide reads use GitHub's [user or organization search](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests#search-within-a-users-or-organizations-repositories) and filter results against that membership before paginating. Incomplete responses fail closed. Narrow the request to a repository when the account search times out or exceeds the [1,000-result search window](https://docs.github.com/en/rest/search/search#about-search).
+
+Calendar bodies must supply the matching `calendarId`. Jira builds its own project-scoped query and verifies the current issue key and project before reading or adding comments.
 
 Successful responses contain filtered `upstream` data and `meta` with timing and status. Missing service configuration returns 503. Bad service credentials return 401 with a Basic challenge. A provider 401 has no Basic challenge so the workspace can prompt for reconnection. Missing or invalid personal context returns 400 and a resource mismatch returns 403. The service never follows provider redirects or retries a failed write. Check the provider before resubmitting an action after a timeout.

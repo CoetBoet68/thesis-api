@@ -1,12 +1,23 @@
 """Deployment settings cannot reinstate shared routes or anonymous GitHub reads."""
 
 import httpx
-from bridge_fixture import AUTH, GCAL, GITHUB, JIRA, TOKEN, BridgeCase, context, main
+from bridge_fixture import (
+    AUTH,
+    GCAL,
+    GH_REPO,
+    GITHUB,
+    JIRA,
+    TOKEN,
+    BridgeCase,
+    context,
+    github_reply,
+    main,
+)
 
 ROUTES = [
-    ("github/pulls:list", GITHUB, GITHUB),
-    ("github/pulls:get", GITHUB, {**GITHUB, "pull_number": 9}),
-    ("github/pulls/comments:create", GITHUB, {**GITHUB, "pull_number": 9, "body": "Hello"}),
+    ("github/pulls:list", GITHUB, GH_REPO),
+    ("github/pulls:get", GITHUB, {**GH_REPO, "pull_number": 9}),
+    ("github/pulls/comments:create", GITHUB, {**GH_REPO, "pull_number": 9, "body": "Hello"}),
     ("jira/issues:search", JIRA, {}),
     ("jira/issues:create", JIRA, {"summary": "Example", "issuetype": "Story"}),
     ("jira/issues/comments:list", JIRA, {"issue_id": "ABC-3"}),
@@ -58,9 +69,13 @@ class ProviderBoundaries(BridgeCase):
     def test_rejected_oauth_never_retries_with_a_shared_or_anonymous_token(self):
         self.reply = lambda request: httpx.Response(401, json={"message": "provider-only"})
         for name in ("api", "bert", "fe", "history", "infra", "llm", "mappers"):
-            target = {"owner": "CoetBoet68", "repo": "thesis-" + name}
+            target = {**GITHUB, "owner": "CoetBoet68"}
             for endpoint in ("pulls:list", "pulls:get"):
-                result = self.call("github/" + endpoint, target, {**target, "pull_number": 1})
+                result = self.call(
+                    "github/" + endpoint,
+                    target,
+                    {"owner": "CoetBoet68", "repo": "thesis-" + name, "pull_number": 1},
+                )
                 self.assertEqual(result.status_code, 401)
                 self.assertNotIn("www-authenticate", result.headers)
                 self.assertNotIn("provider-only", result.text)
@@ -68,11 +83,11 @@ class ProviderBoundaries(BridgeCase):
         self.assertTrue(all(call.headers.get("authorization") == "Bearer " + TOKEN for call in self.calls))
 
     def test_github_reads_preserve_filters_and_authenticated_mode(self):
-        self.reply = lambda request: httpx.Response(200, json=[{"title": "Sample", "private": "omit"}])
-        result = self.call("github/pulls:list", GITHUB, {**GITHUB, "state": "all", "per_page": 2})
+        self.reply = github_reply
+        result = self.call("github/pulls:list", GITHUB, {**GH_REPO, "state": "all", "per_page": 2})
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.headers["x-github-read-mode"], "authenticated")
         self.assertEqual(result.json()["upstream"][0]["title"], "Sample")
         self.assertNotIn("private", result.json()["upstream"][0])
-        self.assertEqual(self.calls[0].url.params["state"], "all")
-        self.assertEqual(self.calls[0].url.params["per_page"], "2")
+        self.assertEqual(self.calls[-1].url.params["state"], "all")
+        self.assertEqual(self.calls[-1].url.params["per_page"], "2")

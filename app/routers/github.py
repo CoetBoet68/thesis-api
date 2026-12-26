@@ -1,184 +1,368 @@
+"""GitHub App user requests, restricted to the selected installation on every call."""
+
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+import asyncio
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Request
-from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import AfterValidator, BaseModel, Field, field_validator
 
 from app.core.personal import PersonalAccess, Provider
 from app.http.client import call_upstream
 from app.http.response import passthrough_with_meta
 
 router = APIRouter()
+_API = "https://api.github.com"
+_REPO = re.compile(r"[A-Za-z0-9._-]{1,100}")
+_HTML_PR = re.compile(
+    r"https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9._-]{1,100})/pull/([1-9][0-9]*)"
+)
+_PAGE_SIZE = 100
+_MAX_MEMBERSHIP_PAGES = 100
 
 
-class Repository(BaseModel):
+def _repo_name(value: str) -> str:
+    if value in {".", ".."} or not _REPO.fullmatch(value):
+        raise ValueError("Invalid repository name")
+    return value
+
+
+Repository = Annotated[str, AfterValidator(_repo_name)]
+
+
+class Account(BaseModel):
     owner: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
-    repo: str = Field(pattern=r"^[A-Za-z0-9._-]{1,100}$")
-
-    @field_validator("repo")
-    @classmethod
-    def reject_dot_segments(cls, value: str) -> str:
-        if value in {".", ".."}:
-            raise ValueError("Invalid repository name")
-        return value
 
 
-class PRGetBody(Repository):
-    pull_number: int = Field(gt=0)
+class PRGetBody(Account):
+    repo: Repository
+    pull_number: int = Field(strict=True, gt=0)
 
 
-class PRListBody(Repository):
-    state: Optional[str] = "open"
-    head: Optional[str] = None
-    base: Optional[str] = None
-    sort: Optional[str] = "created"
-    direction: Optional[str] = "desc"
-    per_page: Optional[int] = Field(30, ge=1, le=100)
-    page: Optional[int] = Field(1, ge=1)
+class PRListBody(Account):
+    repo: Repository | None = None
+    state: str = "open"
+    head: str | None = None
+    base: str | None = None
+    sort: str = "updated"
+    direction: str = "desc"
+    per_page: int | None = Field(30, ge=1, le=100)
+    page: int | None = Field(1, ge=1)
 
     @field_validator("state", mode="before")
-    def normalize_state(cls, v: Any) -> str:
-        allowed = {"open", "closed", "all"}
-        return v if isinstance(v, str) and v in allowed else "open"
+    @classmethod
+    def normalize_state(cls, value: Any) -> str:
+        return value if value in ("open", "closed", "all") else "open"
 
     @field_validator("sort", mode="before")
-    def normalize_sort(cls, v: Any) -> str:
-        allowed = {"created", "updated", "popularity", "long-running"}
-        return v if isinstance(v, str) and v in allowed else "created"
+    @classmethod
+    def normalize_sort(cls, value: Any) -> str:
+        return value if value in ("created", "updated", "popularity", "long-running") else "updated"
 
     @field_validator("direction", mode="before")
-    def normalize_direction(cls, v: Any) -> str:
-        allowed = {"asc", "desc"}
-        return v if isinstance(v, str) and v in allowed else "desc"
+    @classmethod
+    def normalize_direction(cls, value: Any) -> str:
+        return value if value in ("asc", "desc") else "desc"
 
 
 class PRCommentCreateBody(PRGetBody):
     body: str
 
 
-async def _read_pulls(body: PRGetBody | PRListBody, access: PersonalAccess, params=None):
-    url = f"https://api.github.com/repos/{access.target['owner']}/{access.target['repo']}/pulls"
-    if isinstance(body, PRGetBody):
-        url += f"/{body.pull_number}"
-    return await call_upstream("GET", url, access=access, params=params)
+def _invalid():
+    return HTTPException(502, "Invalid or incomplete GitHub response.")
 
 
-async def _read_response(*args, **kwargs):
-    response = await passthrough_with_meta(*args, **kwargs)
-    response.headers["X-GitHub-Read-Mode"] = "authenticated"
-    return response
+def _records(data: dict, key: str, page: int, expected: int | None = None):
+    total = data.get("total_count")
+    rows = data.get(key)
+    if (
+        type(total) is not int
+        or total < 0
+        or (expected is not None and total != expected)
+        or not isinstance(rows, list)
+        or len(rows) != min(_PAGE_SIZE, max(0, total - _PAGE_SIZE * (page - 1)))
+        or not all(isinstance(row, dict) for row in rows)
+    ):
+        raise _invalid()
+    return total, rows
 
 
-def _pr_labels(pr: Dict[str, Any]) -> list[str]:
-    labels = pr.get("labels") or []
-    return [lbl.get("name") for lbl in labels if isinstance(lbl, dict)]
+@dataclass
+class Installation:
+    owner: str
+    qualifier: str = ""
+    names: dict[str, str] = field(default_factory=dict)
+    total: int | None = None
+
+    async def load_page(self, access: PersonalAccess, page: int):
+        url = f"{_API}/user/installations/{access.target['installation_id']}/repositories"
+        response, _, _ = await call_upstream(
+            "GET", url, access=access, params={"per_page": _PAGE_SIZE, "page": page}
+        )
+        self.total, rows = _records(response.json(), "repositories", page, self.total)
+        if self.total > _MAX_MEMBERSHIP_PAGES * _PAGE_SIZE:
+            raise _invalid()
+        for row in rows:
+            owner = row.get("owner")
+            name = row.get("name")
+            if (
+                not isinstance(owner, dict)
+                or not isinstance(owner.get("login"), str)
+                or owner.get("type") not in ("User", "Organization")
+                or not isinstance(name, str)
+                or not _REPO.fullmatch(name)
+                or name in (".", "..")
+                or type(row.get("id")) is not int
+                or row["id"] < 1
+            ):
+                raise _invalid()
+            if owner["login"].lower() != self.owner.lower():
+                raise HTTPException(403, "GitHub installation does not match the selected account.")
+            qualifier = "org" if owner["type"] == "Organization" else "user"
+            if self.qualifier and self.qualifier != qualifier:
+                raise _invalid()
+            self.qualifier = qualifier
+            if row.get("disabled"):
+                continue
+            if name.lower() in self.names:
+                raise _invalid()
+            self.names[name.lower()] = name
+
+    async def load_remaining(self, access: PersonalAccess):
+        for page in range(2, 1 + ((self.total or 0) + _PAGE_SIZE - 1) // _PAGE_SIZE):
+            await self.load_page(access, page)
+
+    def require(self, name: str) -> str:
+        if name.lower() not in self.names:
+            raise HTTPException(403, "Repository outside the selected GitHub installation.")
+        return self.names[name.lower()]
 
 
-def _pr_assignees(pr: Dict[str, Any]) -> list[str]:
-    assignees = pr.get("assignees") or []
-    return [u.get("login") for u in assignees if isinstance(u, dict)]
+async def _repository(access: PersonalAccess, name: str) -> str:
+    installation = Installation(access.target["owner"])
+    await installation.load_page(access, 1)
+    await installation.load_remaining(access)
+    return installation.require(name)
 
 
-@router.post("/pulls:get", summary="Get pull request")
-async def get_pull(request: Request, access: Provider, body: PRGetBody = Body(...)):
-    upstream_resp, upstream_ms, retries = await _read_pulls(body, access)
-
-    raw = upstream_resp.json()
-    repo_obj = (raw.get("base") or {}).get("repo") or raw.get("head", {}).get("repo", {})
-    filtered = {
-        "html_url": raw.get("html_url"),
-        "state": raw.get("state"),
-        "title": raw.get("title"),
-        "user": (raw.get("user") or {}).get("login"),
-        "body": raw.get("body"),
-        "created_at": raw.get("created_at"),
-        "updated_at": raw.get("updated_at"),
-        "closed_at": raw.get("closed_at"),
-        "merged_at": raw.get("merged_at"),
-        "merge_commit_sha": raw.get("merge_commit_sha"),
-        "assignees": _pr_assignees(raw),
-        "labels": _pr_labels(raw),
-        "repo": repo_obj.get("name"),
-        "comments": raw.get("comments"),
-        "commits": raw.get("commits"),
-        "additions": raw.get("additions"),
-        "deletions": raw.get("deletions"),
-        "changed_files": raw.get("changed_files"),
-        "mergeable": raw.get("mergeable"),
-        "merged_by": (raw.get("merged_by") or {}).get("login") if raw.get("merged_by") else None,
-    }
-
-    return await _read_response(
-        filtered,
-        upstream_resp.status_code,
-        service="github",
-        endpoint="pulls:get",
-        upstream_ms=upstream_ms,
-        total_ms=upstream_ms,
-        retries=retries,
-        trace_id=request.headers.get("x-trace-id", ""),
-    )
-
-
-@router.post("/pulls:list", summary="List pull requests")
-async def list_pulls(request: Request, access: Provider, body: PRListBody = Body(...)):
-    params: Dict[str, Any] = {}
-    for k in ("state", "head", "base", "sort", "direction", "per_page", "page"):
-        v = getattr(body, k)
-        if v is not None:
-            params[k] = v
-
-    upstream_resp, upstream_ms, retries = await _read_pulls(body, access, params)
-
-    raw = upstream_resp.json()
-    filtered_list = [
-        {
-            "html_url": pr.get("html_url"),
-            "state": pr.get("state"),
-            "user": (pr.get("user") or {}).get("login"),
-            "title": pr.get("title"),
-            "labels": _pr_labels(pr),
-        }
-        for pr in raw
+def _labels(pr: dict) -> list[str]:
+    return [
+        label["name"]
+        for label in pr.get("labels") or []
+        if isinstance(label, dict) and isinstance(label.get("name"), str)
     ]
 
-    return await _read_response(
-        filtered_list,
-        upstream_resp.status_code,
-        service="github",
-        endpoint="pulls:list",
-        upstream_ms=upstream_ms,
-        total_ms=upstream_ms,
-        retries=retries,
-        trace_id=request.headers.get("x-trace-id", ""),
-    )
 
-
-@router.post("/pulls/comments:create", summary="Comment on PR")
-async def comment_on_pr(
-    request: Request,
-    access: Provider,
-    body: PRCommentCreateBody = Body(...),
-):
-    url = f"https://api.github.com/repos/{access.target['owner']}/{access.target['repo']}/issues/{body.pull_number}/comments"
-    data = {"body": body.body}
-
-    upstream_resp, upstream_ms, retries = await call_upstream("POST", url, access=access, json=data)
-
-    raw = upstream_resp.json()
-    filtered = {
-        "html_url": raw.get("html_url"),
-        "body": raw.get("body"),
+def _summary(pr: dict, repo: str):
+    return {
+        "html_url": pr["html_url"],
+        "state": pr.get("state"),
+        "user": (pr.get("user") or {}).get("login"),
+        "title": pr.get("title"),
+        "labels": _labels(pr),
+        "repo": repo,
     }
 
-    return await passthrough_with_meta(
-        filtered,
-        upstream_resp.status_code,
+
+def _matches(pr: dict, owner: str, repo: str, number: int):
+    # A fork's head repository is not the repository that would receive the comment.
+    base = pr.get("base")
+    base_repo = base.get("repo") if isinstance(base, dict) else None
+    return (
+        type(pr.get("number")) is int
+        and pr["number"] == number
+        and number > 0
+        and isinstance(pr.get("html_url"), str)
+        and pr["html_url"].lower() == f"https://github.com/{owner}/{repo}/pull/{number}".lower()
+        and isinstance(base_repo, dict)
+        and isinstance(base_repo.get("full_name"), str)
+        and base_repo["full_name"].lower() == f"{owner}/{repo}".lower()
+    )
+
+
+async def _pull(access: PersonalAccess, body: PRGetBody):
+    repo = await _repository(access, body.repo)
+    owner = access.target["owner"]
+    base = f"{_API}/repos/{owner}/{repo}"
+    response, _, _ = await call_upstream("GET", f"{base}/pulls/{body.pull_number}", access=access)
+    pr = response.json()
+    if not _matches(pr, owner, repo, body.pull_number):
+        raise _invalid()
+    return pr, repo, base
+
+
+def _search_params(body: PRListBody, installation: Installation):
+    parts = ["is:pr", f"{installation.qualifier}:{installation.owner}"]
+    if body.state != "all":
+        parts.append(f"is:{body.state}")
+    for branch in ("head", "base"):
+        value = getattr(body, branch)
+        if value is not None:
+            if not re.fullmatch(r"[A-Za-z0-9_./-]{1,100}", value):
+                raise HTTPException(422, "Invalid GitHub branch filter.")
+            parts.append(f"{branch}:{value}")
+    if body.sort not in ("created", "updated"):
+        raise HTTPException(422, "Choose created or updated for account-wide search.")
+    return {"q": " ".join(parts), "sort": body.sort, "order": body.direction, "per_page": _PAGE_SIZE}
+
+
+def _search_row(item: dict, installation: Installation, state: str):
+    # Search can see public repositories that this installation cannot access.
+    url = item.get("html_url")
+    match = _HTML_PR.fullmatch(url) if isinstance(url, str) else None
+    if not match:
+        raise _invalid()
+    if match[1].lower() != installation.owner.lower():
+        return None
+    repo = installation.names.get(match[2].lower())
+    if not repo:
+        return None
+    pull = item.get("pull_request")
+    resource = f"{_API}/repos/{installation.owner}/{repo}".lower()
+    if (
+        type(item.get("number")) is not int
+        or str(item["number"]) != match[3]
+        or not isinstance(pull, dict)
+        or not isinstance(pull.get("url"), str)
+        or pull["url"].lower() != resource + "/pulls/" + match[3]
+        or not isinstance(item.get("repository_url"), str)
+        or item["repository_url"].lower() != resource
+        or item.get("state") not in ("open", "closed")
+        or (state != "all" and item["state"] != state)
+    ):
+        raise _invalid()
+    return _summary(item, repo)
+
+
+async def _account_pulls(access: PersonalAccess, body: PRListBody):
+    installation = Installation(access.target["owner"])
+    await installation.load_page(access, 1)
+    if not installation.total:
+        raise HTTPException(403, "No repositories available in this GitHub installation.")
+    params = _search_params(body, installation)
+    size, page = body.per_page or 30, body.page or 1
+    end = size * page
+    if end > 1000:
+        raise HTTPException(422, "Narrow this GitHub search to a repository.")
+
+    async def search(number):
+        response, _, _ = await call_upstream(
+            "GET", _API + "/search/issues", access=access, params={**params, "page": number}
+        )
+        data = response.json()
+        if data.get("incomplete_results") is not False:
+            raise _invalid()
+        return data
+
+    # Page 1 establishes the owner type. Overlap the search with remaining membership pages.
+    data, remaining = await asyncio.gather(
+        search(1), installation.load_remaining(access), return_exceptions=True
+    )
+    for outcome in (data, remaining):
+        if isinstance(outcome, BaseException):
+            raise outcome
+    if not installation.names:
+        raise HTTPException(403, "No repositories available in this GitHub installation.")
+    result = []
+    total = None
+    for number in range(1, 11):
+        if number > 1:
+            data = await search(number)
+        total, items = _records(data, "items", number, total)
+        for item in items:
+            row = _search_row(item, installation, body.state)
+            if row:
+                result.append(row)
+        # Apply pagination *after* filtering repositories outside the installation.
+        if len(result) >= end or number * _PAGE_SIZE >= total:
+            return result[end - size : end]
+    raise HTTPException(422, "Narrow this GitHub search to a repository.")
+
+
+async def _result(request: Request, endpoint: str, started: float, data, status: int = 200):
+    elapsed = round((time.perf_counter() - started) * 1000, 2)
+    result = await passthrough_with_meta(
+        data,
+        status,
         service="github",
-        endpoint="pulls/comments:create",
-        upstream_ms=upstream_ms,
-        total_ms=upstream_ms,
-        retries=retries,
+        endpoint=endpoint,
+        upstream_ms=elapsed,
+        total_ms=elapsed,
+        retries=0,
         trace_id=request.headers.get("x-trace-id", ""),
     )
+    if endpoint != "pulls/comments:create":
+        result.headers["X-GitHub-Read-Mode"] = "authenticated"
+    return result
+
+
+@router.post("/pulls:get")
+async def get_pull(request: Request, access: Provider, body: PRGetBody):
+    started = time.perf_counter()
+    pr, repo, _ = await _pull(access, body)
+    data = _summary(pr, repo)
+    data.update(
+        {
+            key: pr.get(key)
+            for key in (
+                "body",
+                "created_at",
+                "updated_at",
+                "closed_at",
+                "merged_at",
+                "merge_commit_sha",
+                "comments",
+                "commits",
+                "additions",
+                "deletions",
+                "changed_files",
+                "mergeable",
+            )
+        }
+    )
+    data["assignees"] = [user.get("login") for user in pr.get("assignees") or [] if isinstance(user, dict)]
+    data["merged_by"] = (pr.get("merged_by") or {}).get("login")
+    return await _result(request, "pulls:get", started, data)
+
+
+@router.post("/pulls:list")
+async def list_pulls(request: Request, access: Provider, body: PRListBody):
+    started = time.perf_counter()
+    if not body.repo:
+        try:
+            # Keep paginated work inside the workspace overview's five-second budget.
+            async with asyncio.timeout(4.5):
+                rows = await _account_pulls(access, body)
+        except TimeoutError:
+            raise HTTPException(504, "GitHub account search timed out.") from None
+    else:
+        repo = await _repository(access, body.repo)
+        owner = access.target["owner"]
+        params = body.model_dump(exclude={"owner", "repo"}, exclude_none=True)
+        response, _, _ = await call_upstream(
+            "GET", f"{_API}/repos/{owner}/{repo}/pulls", access=access, params=params
+        )
+        rows = []
+        for pr in response.json():
+            if not _matches(pr, owner, repo, pr.get("number")):
+                raise _invalid()
+            rows.append(_summary(pr, repo))
+    return await _result(request, "pulls:list", started, rows)
+
+
+@router.post("/pulls/comments:create")
+async def comment_on_pr(request: Request, access: Provider, body: PRCommentCreateBody):
+    started = time.perf_counter()
+    # GitHub's issue-comment endpoint accepts ordinary issues too. Verify a PR first.
+    _, _, base = await _pull(access, body)
+    response, _, _ = await call_upstream(
+        "POST", f"{base}/issues/{body.pull_number}/comments", access=access, json={"body": body.body}
+    )
+    raw = response.json()
+    data = {"html_url": raw.get("html_url"), "body": raw.get("body")}
+    return await _result(request, "pulls/comments:create", started, data, response.status_code)

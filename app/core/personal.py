@@ -26,7 +26,7 @@ class PersonalAccess:
 
 
 _KEYS = {
-    "github": {"owner", "repo"},
+    "github": {"owner", "installation_id"},
     "jira": {"cloud_id", "project"},
     "gcal": {"calendar_id"},
 }
@@ -51,10 +51,8 @@ def _target(service: str, encoded: str) -> dict[str, str]:
     if not all(isinstance(value, str) and value for value in target.values()):
         raise ValueError
     if service == "github":
-        if (
-            not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", target["owner"])
-            or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", target["repo"])
-            or target["repo"] in (".", "..")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", target["owner"]) or not re.fullmatch(
+            r"[1-9][0-9]{0,19}", target["installation_id"]
         ):
             raise ValueError
     elif service == "jira":
@@ -74,8 +72,11 @@ def _target(service: str, encoded: str) -> dict[str, str]:
 def _check_scope(access: PersonalAccess, body: dict) -> None:
     target = access.target
     if access.service == "github":
-        matches = all(
-            isinstance(body.get(k), str) and body[k].lower() == target[k].lower() for k in ("owner", "repo")
+        matches = (
+            isinstance(body.get("owner"), str)
+            and body["owner"].lower() == target["owner"].lower()
+            and "installation_id" not in body
+            and ("repo" not in body or isinstance(body["repo"], str))
         )
     elif access.service == "gcal":
         matches = body.get("calendarId") == target["calendar_id"]
