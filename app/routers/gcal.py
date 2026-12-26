@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any, List
+from urllib.parse import quote
 
 from fastapi import APIRouter, Body, Request
 from pydantic import BaseModel, Field
 
 from app.core.config import gcal_headers
+from app.core.personal import Provider
 from app.http.client import call_upstream
 from app.http.response import passthrough_with_meta
 
@@ -112,11 +114,12 @@ def _filter_event(ev: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 @router.post("/events:list", summary="List events")
-async def list_events(request: Request, body: GCalListBody = Body(...)):
+async def list_events(request: Request, access: Provider, body: GCalListBody = Body(...)):
     body = _normalize_time_range(body)
     body.orderBy = _normalize_order_by(body.orderBy)
 
-    url = f"https://www.googleapis.com/calendar/v3/calendars/{body.calendarId}/events"
+    calendar = quote(access.target["calendar_id"], safe="") if access else body.calendarId
+    url = f"https://www.googleapis.com/calendar/v3/calendars/{calendar}/events"
 
     params: Dict[str, Any] = {}
     for key in ("timeMin", "timeMax", "q", "orderBy", "pageToken"):
@@ -130,7 +133,7 @@ async def list_events(request: Request, body: GCalListBody = Body(...)):
     if body.maxResults is not None:
         params["maxResults"] = str(body.maxResults)
 
-    headers = await gcal_headers()
+    headers = access or await gcal_headers()
     upstream_resp, upstream_ms, retries = await call_upstream(
         "GET", url, headers=headers, params=params
     )
@@ -173,11 +176,12 @@ async def list_events(request: Request, body: GCalListBody = Body(...)):
 # ================================================================
 
 @router.post("/events:create", summary="Create event")
-async def create_event(request: Request, body: GCalEventCreate = Body(...)):
+async def create_event(request: Request, access: Provider, body: GCalEventCreate = Body(...)):
     body = _normalize_event_times(body)
 
-    url = f"https://www.googleapis.com/calendar/v3/calendars/{body.calendarId}/events"
-    headers = await gcal_headers()
+    calendar = quote(access.target["calendar_id"], safe="") if access else body.calendarId
+    url = f"https://www.googleapis.com/calendar/v3/calendars/{calendar}/events"
+    headers = access or await gcal_headers()
 
     payload: Dict[str, Any] = {
         "summary": body.summary,

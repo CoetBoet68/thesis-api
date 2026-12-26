@@ -6,6 +6,8 @@ import time
 import uuid
 from typing import Callable, Awaitable
 from fastapi import FastAPI, Request, Response, HTTPException, status, Depends
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.openapi.utils import get_openapi
 
@@ -62,6 +64,8 @@ async def trace_and_time(request: Request, call_next: Callable[[Request], Awaita
         total_ms = round((time.perf_counter() - start) * 1000, 2)
         log.info("req.end", route=route, status_code=resp.status_code, total_ms=total_ms)
         resp.headers["x-trace-id"] = trace_id
+        if route.startswith("/personal/"):
+            resp.headers["Cache-Control"] = "no-store"
         return resp
     except Exception as e:
         total_ms = round((time.perf_counter() - start) * 1000, 2)
@@ -78,9 +82,19 @@ async def trace_and_time(request: Request, call_next: Callable[[Request], Awaita
 async def healthz():
     return PlainTextResponse("ok")
 
-app.include_router(jira_router, prefix="/jira", tags=["jira"], dependencies=[Depends(verify_basic_auth)])
-app.include_router(github_router, prefix="/github", tags=["github"], dependencies=[Depends(verify_basic_auth)])
-app.include_router(gcal_router, prefix="/gcal", tags=["gcal"], dependencies=[Depends(verify_basic_auth)])
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    if request.url.path.startswith("/personal/"):
+        return JSONResponse({"detail": "Invalid provider request."}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
+
+
+for provider, router in (("jira", jira_router), ("github", github_router), ("gcal", gcal_router)):
+    for prefix in ("", "/personal"):
+        app.include_router(
+            router, prefix=f"{prefix}/{provider}", tags=[provider],
+            dependencies=[Depends(verify_basic_auth)], include_in_schema=not prefix,
+        )
 
 def custom_openapi():
     if app.openapi_schema:

@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, field_validator, validator
 
 from app.core import config
 from app.core.config import github_headers
+from app.core.personal import PersonalAccess, Provider
 from app.http.client import call_upstream
 from app.http.response import passthrough_with_meta
 from app.telemetry import log
@@ -67,10 +68,13 @@ class PRCommentCreateBody(PRGetBody):
     body: str
 
 
-async def _read_pulls(body: PRGetBody | PRListBody, params=None):
+async def _read_pulls(body: PRGetBody | PRListBody, access: PersonalAccess | None, params=None):
     url = f"https://api.github.com/repos/{body.owner}/{body.repo}/pulls"
     if isinstance(body, PRGetBody):
         url += f"/{body.pull_number}"
+    if access:
+        response, elapsed, retries = await call_upstream("GET", url, headers=access, params=params)
+        return response, elapsed, retries, "authenticated"
     public_allowed = (
         os.getenv("THESIS_PUBLIC_GITHUB_READS") == "1"
         and body.owner.lower() == "coetboet68"
@@ -121,8 +125,8 @@ def _pr_assignees(pr: Dict[str, Any]) -> list[str]:
     return [u.get("login") for u in assignees if isinstance(u, dict)]
 
 @router.post("/pulls:get", summary="Get pull request")
-async def get_pull(request: Request, body: PRGetBody = Body(...)):
-    upstream_resp, upstream_ms, retries, mode = await _read_pulls(body)
+async def get_pull(request: Request, access: Provider, body: PRGetBody = Body(...)):
+    upstream_resp, upstream_ms, retries, mode = await _read_pulls(body, access)
 
     raw = _safe_json(upstream_resp)
     if raw is None:
@@ -177,14 +181,14 @@ async def get_pull(request: Request, body: PRGetBody = Body(...)):
 
 
 @router.post("/pulls:list", summary="List pull requests")
-async def list_pulls(request: Request, body: PRListBody = Body(...)):
+async def list_pulls(request: Request, access: Provider, body: PRListBody = Body(...)):
     params: Dict[str, Any] = {}
     for k in ("state", "head", "base", "sort", "direction", "per_page", "page"):
         v = getattr(body, k)
         if v is not None:
             params[k] = v
 
-    upstream_resp, upstream_ms, retries, mode = await _read_pulls(body, params)
+    upstream_resp, upstream_ms, retries, mode = await _read_pulls(body, access, params)
 
     raw = _safe_json(upstream_resp)
     if raw is None or not isinstance(raw, list):
@@ -227,13 +231,14 @@ async def list_pulls(request: Request, body: PRListBody = Body(...)):
 @router.post("/pulls/comments:create", summary="Comment on PR")
 async def comment_on_pr(
     request: Request,
+    access: Provider,
     body: PRCommentCreateBody = Body(...),
 ):
     url = f"https://api.github.com/repos/{body.owner}/{body.repo}/issues/{body.pull_number}/comments"
     data = {"body": body.body}
 
     upstream_resp, upstream_ms, retries = await call_upstream(
-        "POST", url, headers=github_headers(), json=data
+        "POST", url, headers=access or github_headers(), json=data
     )
 
     raw = _safe_json(upstream_resp)
