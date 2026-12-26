@@ -12,13 +12,22 @@ from app.core.config import (
     JIRA_BASE_URL,
     jira_headers,
 )
+from app.core.personal import PersonalAccess, Provider
 from app.http.client import call_upstream
 from app.http.response import passthrough_with_meta
 
 router = APIRouter()
 
 
-def _configured_project() -> Optional[str]:
+def _base_url(access: PersonalAccess | None) -> str:
+    if access:
+        return "https://api.atlassian.com/ex/jira/" + access.target["cloud_id"]
+    return JIRA_BASE_URL
+
+
+def _configured_project(access: PersonalAccess | None = None) -> Optional[str]:
+    if access:
+        return access.target["project"]
     project = os.getenv("JIRA_PROJECT_KEY")
     if not project:
         return None
@@ -27,15 +36,23 @@ def _configured_project() -> Optional[str]:
     return project.upper()
 
 
-def _comment_url(issue_id: str) -> str:
-    project = _configured_project()
+async def _comment_url(issue_id: str, access: PersonalAccess | None) -> str:
+    project = _configured_project(access)
     # Numeric IDs don't identify the project and are only safe in unscoped mode.
     key = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)-[1-9][0-9]*", issue_id)
     if not key and not re.fullmatch(r"[1-9][0-9]*", issue_id):
         raise HTTPException(status_code=400, detail="Invalid Jira issue key or ID.")
     if project and (not key or key[1].upper() != project):
         raise HTTPException(status_code=403, detail="Issue key outside the configured project.")
-    return f"{JIRA_BASE_URL}/rest/api/3/issue/{issue_id.upper()}/comment"
+    issue = f"{_base_url(access)}/rest/api/3/issue/{issue_id.upper()}"
+    if access:
+        # A previous key can still resolve after an issue moves to another project.
+        check, _, _ = await call_upstream("GET", issue, headers=access, params={"fields": "project"})
+        data = check.json()
+        current = ((data.get("fields") or {}).get("project") or {}).get("key")
+        if current != project or data.get("key") != issue_id.upper():
+            raise HTTPException(403, "Issue outside the selected project.")
+    return issue + "/comment"
 
 
 def _story_type() -> str:
@@ -45,10 +62,10 @@ def _story_type() -> str:
     return name
 
 
-def _normalize_issuetype_for_create(name: str) -> str:
+def _normalize_issuetype_for_create(name: str, personal: bool = False) -> str:
     key = (name or "").strip().lower()
     if key in ("story", "feature"):
-        return _story_type()
+        return key.capitalize() if personal else _story_type()
     if key == "bug":
         return "Bug"
     if key == "task":
@@ -56,7 +73,7 @@ def _normalize_issuetype_for_create(name: str) -> str:
     return "Task"
 
 
-def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[List[str]]:
+def _normalize_issue_types_for_search(values: Optional[List[str]], personal: bool = False) -> Optional[List[str]]:
     if not values:
         return None
 
@@ -71,7 +88,7 @@ def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[L
             return None
 
         if key in ("story", "feature"):
-            result.append(_story_type())
+            result.append(key.capitalize() if personal else _story_type())
         elif key == "bug":
             result.append("Bug")
         elif key == "task":
@@ -157,14 +174,14 @@ def _q(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def _build_jql(b: SearchBody) -> str:
+def _build_jql(b: SearchBody, access: PersonalAccess | None = None) -> str:
     created_from = b.created_from
     created_to = b.created_to
     if created_from and created_to and created_from > created_to:
         created_from, created_to = created_to, created_from
 
     clauses: List[str] = []
-    project = _configured_project()
+    project = _configured_project(access)
     if project:
         clauses.append(f"project = {_q(project)}")
     if b.text:
@@ -174,7 +191,7 @@ def _build_jql(b: SearchBody) -> str:
     if created_to:
         clauses.append(f'created <= "{created_to.isoformat()}"')
 
-    normalized_types = _normalize_issue_types_for_search(b.issue_types)
+    normalized_types = _normalize_issue_types_for_search(b.issue_types, personal=access is not None)
     if normalized_types:
         items = ", ".join(_q(x) for x in normalized_types)
         clauses.append(f'issuetype in ({items})')
@@ -199,9 +216,9 @@ def _extract_comment_text(node: dict) -> Optional[str]:
 
 
 @router.post("/issues:search", summary="Search issues (POST body)")
-async def search(request: Request, body: SearchBody = Body(...)):
-    url = f"{JIRA_BASE_URL}/rest/api/3/search/jql"
-    jql = _build_jql(body)
+async def search(request: Request, access: Provider, body: SearchBody = Body(...)):
+    url = f"{_base_url(access)}/rest/api/3/search/jql"
+    jql = _build_jql(body, access)
 
     fields = body.fields or ["summary", "status"]
 
@@ -214,13 +231,16 @@ async def search(request: Request, body: SearchBody = Body(...)):
         params["expand"] = ",".join(body.expand)
 
     upstream_resp, upstream_ms, retries = await call_upstream(
-        "GET", url, headers=jira_headers(), params=params
+        "GET", url, headers=access or jira_headers(), params=params
     )
 
     raw = upstream_resp.json()
 
     # Enhanced search can omit a global total. Count this page in that case.
     issues = raw.get("issues") or []
+    if access and any(not re.fullmatch(access.target["project"] + r"-[1-9][0-9]*", issue.get("key", ""))
+                      for issue in issues):
+        raise HTTPException(502, "Unexpected project in provider response.")
     filtered = {
         "total": raw["total"] if raw.get("total") is not None else len(issues),
         "issues": [
@@ -252,8 +272,8 @@ class IssueCreateBody(BaseModel):
 
 
 @router.post("/issues:create", summary="Create issue")
-async def create_issue(request: Request, body: IssueCreateBody = Body(...)):
-    project = _configured_project()
+async def create_issue(request: Request, access: Provider, body: IssueCreateBody = Body(...)):
+    project = _configured_project(access)
     if project and body.project is not None and body.project.upper() != project:
         raise HTTPException(status_code=403, detail="Project outside the configured scope.")
     project_key = project or body.project
@@ -263,9 +283,9 @@ async def create_issue(request: Request, body: IssueCreateBody = Body(...)):
             detail="Project key must be provided.",
         )
 
-    url = f"{JIRA_BASE_URL}/rest/api/3/issue"
+    url = f"{_base_url(access)}/rest/api/3/issue"
 
-    normalized_type = _normalize_issuetype_for_create(body.issuetype)
+    normalized_type = _normalize_issuetype_for_create(body.issuetype, personal=access is not None)
 
     fields: Dict[str, Any] = {
         "project": {"key": project_key},
@@ -276,7 +296,7 @@ async def create_issue(request: Request, body: IssueCreateBody = Body(...)):
     payload = {"fields": fields}
 
     upstream_resp, upstream_ms, retries = await call_upstream(
-        "POST", url, headers=jira_headers(), json=payload
+        "POST", url, headers=access or jira_headers(), json=payload
     )
 
     raw = upstream_resp.json()
@@ -307,8 +327,8 @@ class CommentsListBody(BaseModel):
 
 
 @router.post("/issues/comments:list", summary="List comments for an issue")
-async def list_comments(request: Request, body: CommentsListBody = Body(...)):
-    url = _comment_url(body.issue_id)
+async def list_comments(request: Request, access: Provider, body: CommentsListBody = Body(...)):
+    url = await _comment_url(body.issue_id, access)
     params: Dict[str, Any] = {}
 
     if body.orderBy:
@@ -321,7 +341,7 @@ async def list_comments(request: Request, body: CommentsListBody = Body(...)):
         params["expand"] = body.expand
 
     upstream_resp, upstream_ms, retries = await call_upstream(
-        "GET", url, headers=jira_headers(), params=params
+        "GET", url, headers=access or jira_headers(), params=params
     )
 
     raw = upstream_resp.json()
@@ -359,9 +379,10 @@ class CommentAddBody(BaseModel):
 @router.post("/issues/comments:add", summary="Add comment")
 async def add_comment(
     request: Request,
+    access: Provider,
     body_in: CommentAddBody = Body(...),
 ):
-    url = _comment_url(body_in.issue_id)
+    url = await _comment_url(body_in.issue_id, access)
 
     body = body_in.body
     if isinstance(body, str):
@@ -377,7 +398,7 @@ async def add_comment(
         }
 
     upstream_resp, upstream_ms, retries = await call_upstream(
-        "POST", url, headers=jira_headers(), json={"body": body}
+        "POST", url, headers=access or jira_headers(), json={"body": body}
     )
 
     raw = upstream_resp.json()
