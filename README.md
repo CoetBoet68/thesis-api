@@ -1,28 +1,41 @@
 # thesis-api
 
-## Usage
+The workspace backend uses this private FastAPI service to call GitHub, Jira and Google Calendar. Each request uses one signed-in user's OAuth token and selected resource. There are no shared provider accounts, anonymous reads or unprefixed provider routes.
 
-### Run Locally
+## Local development
 
-```commandline
-uvicorn app.main:app --reload
+Use Python 3.12 and a virtual environment. From this directory run
+
+```sh
+python -m pip install -r requirements.txt
+python -B -m unittest discover -s tests -v
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### Endpoints for docs
+Tests use synthetic service credentials and mock the provider network. The unauthenticated [health check](http://127.0.0.1:8000/healthz) returns plain `ok` even when service credentials are missing. It checks process availability only.
 
-Access OpenAPI docs
+For local integration testing set `API_BASIC_USER` and `API_BASIC_PASS` in the process environment or an ignored local `.env` file using the keys in `.env.example`. Use a dedicated test service identity. Keep provider credentials out of this service's settings, images and logs.
 
-Swagger UI → http://localhost:8000/docs
-ReDoc → http://localhost:8000/redoc
-Health → http://localhost:8000/healthz
+You can also run `docker compose up --build` for local testing. The local HTTP listener is published on loopback only. Kubernetes overrides the image command to run Uvicorn with mutual TLS. Keep the API private and require the workspace client's certificate in addition to Basic authentication. For deployment, mount the certificate, key and client CA so UID 10001 can read them.
 
-### Docker commands
+## Request contract
 
-```commandline
-docker build --no-cache -t thesis-api:latest .
-docker compose build --no-cache
-docker compose up -d
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up
-docker compose logs -f
-docker compose down
-```
+The trusted workspace server authenticates the user, resolves the active connection and obtains approval for writes before calling this API. Each provider call is a JSON POST with exactly one of each of the following headers.
+
+- `Authorization` carries HTTP Basic service credentials.
+- `X-Provider-Token` carries the user's OAuth access token without a scheme.
+- `X-Provider-Target` carries padded URL-safe Base64 of a UTF-8 JSON object with the exact fields listed below. The workspace server obtains these values from the user's saved selection.
+
+| Route prefix | POST actions under that prefix | Target fields |
+| --- | --- | --- |
+| `/personal/github/` | `pulls:list`, `pulls:get`, `pulls/comments:create` | `owner`, `installation_id` |
+| `/personal/jira/` | `issues:search`, `issues:create`, `issues/comments:list`, `issues/comments:add` | `cloud_id`, `project` |
+| `/personal/gcal/` | `events:list`, `events:create` | `calendar_id` |
+
+GitHub targets contain the account login and a positive decimal installation ID encoded as a string. Every GitHub body supplies the matching `owner`. Omit `repo` on `pulls:list` to search across the installation, or pass one repository basename to narrow the results. Lists default to open pull requests ordered by most recently updated. Each row includes its `repo`. Both `pulls:get` and `pulls/comments:create` require a repository and a positive `pull_number`. A comment is submitted only after GitHub confirms the matching pull request.
+
+On each call the service checks the [installation's accessible repositories](https://docs.github.com/en/rest/apps/installations#list-repositories-accessible-to-the-user-access-token) using the user's grant. Account-wide reads use GitHub's [user or organization search](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests#search-within-a-users-or-organizations-repositories) and filter results against that membership before paginating. Incomplete responses fail closed. Narrow the request to a repository when the account search times out or exceeds the [1,000-result search window](https://docs.github.com/en/rest/search/search#about-search).
+
+Calendar bodies must supply the matching `calendarId`. Jira builds its own project-scoped query and verifies the current issue key and project before reading or adding comments.
+
+Successful responses contain filtered `upstream` data and `meta` with timing and status. Missing service configuration returns 503. Bad service credentials return 401 with a Basic challenge. A provider 401 has no Basic challenge so the workspace can prompt for reconnection. Missing or invalid personal context returns 400 and a resource mismatch returns 403. The service never follows provider redirects or retries a failed write. Check the provider before resubmitting an action after a timeout.
