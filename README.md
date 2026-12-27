@@ -39,3 +39,9 @@ On each call the service checks the [installation's accessible repositories](htt
 Calendar bodies must supply the matching `calendarId`. Jira builds its own project-scoped query and verifies the current issue key and project before reading or adding comments.
 
 Successful responses contain filtered `upstream` data and `meta` with timing and status. Missing service configuration returns 503. Bad service credentials return 401 with a Basic challenge. A provider 401 has no Basic challenge so the workspace can prompt for reconnection. Missing or invalid personal context returns 400 and a resource mismatch returns 403. The service never follows provider redirects or retries a failed write. Check the provider before resubmitting an action after a timeout.
+
+### Jira dates and comment order
+
+Issue search interprets both date limits as inclusive calendar days in Jira's time zone. Equal limits select one day. The upper JQL limit is midnight on the following day. The comments endpoint accepts `created ASC` and `created DESC` or their Jira equivalents `created` and `-created`. Project membership is checked before requesting comments.
+
+See [Jira date fields](https://support.atlassian.com/jira-software-cloud/docs/jql-fields/) and [the comments API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/).

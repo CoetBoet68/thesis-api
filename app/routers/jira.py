@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, HTTPException, Request
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, field_validator
 
 from app.core.personal import PersonalAccess, Provider
 from app.http.client import call_upstream
@@ -82,21 +82,6 @@ class SearchBody(BaseModel):
     fields: Optional[List[str]] = None
     expand: Optional[List[str]] = None
 
-    @model_validator(mode="before")
-    @classmethod
-    def handle_same_datetime(cls, values: Any) -> Any:
-        """
-        If the *raw* values for created_from and created_to are exactly the same,
-        drop created_to so we only filter on created_from.
-        This runs before field validation / type coercion.
-        """
-        if isinstance(values, dict):
-            cf = values.get("created_from")
-            ct = values.get("created_to")
-            if cf and ct and cf == ct:
-                values["created_to"] = None
-        return values
-
     @field_validator("created_from", "created_to", mode="before")
     @classmethod
     def normalize_datetime_to_date(cls, v: Any) -> Any:
@@ -136,6 +121,13 @@ class SearchBody(BaseModel):
 
         return v
 
+    @field_validator("created_from", "created_to")
+    @classmethod
+    def support_next_day(cls, value: Optional[date]) -> Optional[date]:
+        if value == date.max:
+            raise ValueError("Date too large for an exclusive day boundary")
+        return value
+
     @field_validator("maxResults")
     @classmethod
     def cap_max(cls, v: int) -> int:
@@ -158,7 +150,9 @@ def _build_jql(b: SearchBody, access: PersonalAccess) -> str:
     if created_from:
         clauses.append(f'created >= "{created_from.isoformat()}"')
     if created_to:
-        clauses.append(f'created <= "{created_to.isoformat()}"')
+        # A date in JQL means midnight in the selected Jira account's time zone.
+        end = created_to + timedelta(days=1)
+        clauses.append(f'created < "{end.isoformat()}"')
 
     normalized_types = _normalize_issue_types_for_search(b.issue_types)
     if normalized_types:
@@ -283,6 +277,18 @@ class CommentsListBody(BaseModel):
     maxResults: Optional[int] = None
     expand: Optional[str] = None
 
+    @field_validator("orderBy")
+    @classmethod
+    def comment_order(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        order = " ".join(value.casefold().split())
+        if order in ("created", "created asc", "+created"):
+            return "created"
+        if order in ("-created", "created desc"):
+            return "-created"
+        raise ValueError("Choose created ASC or created DESC")
+
 
 @router.post("/issues/comments:list", summary="List comments for an issue")
 async def list_comments(request: Request, access: Provider, body: CommentsListBody = Body(...)):
@@ -290,7 +296,7 @@ async def list_comments(request: Request, access: Provider, body: CommentsListBo
     params: Dict[str, Any] = {}
 
     if body.orderBy:
-        params["orderBy"] = "created"
+        params["orderBy"] = body.orderBy
     if body.startAt is not None:
         params["startAt"] = str(body.startAt)
     if body.maxResults is not None:

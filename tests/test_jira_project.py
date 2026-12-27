@@ -79,3 +79,35 @@ class JiraProjectTests(BridgeCase):
             result = self.call("jira/issues/comments:add", JIRA, {"issue_id": "ABC-1", "body": "Hello"})
             self.assertEqual(result.status_code, 403)
         self.assertEqual([request.method for request in self.calls], ["GET", "GET"])
+
+    def test_calendar_dates_include_both_days_and_never_lose_the_upper_bound(self):
+        self.reply = lambda request: httpx.Response(200, json={"issues": []})
+        for lo, hi, start, end in [
+            ("2028-02-29", "2028-02-29", "2028-02-29", "2028-03-01"),
+            ("2027-12-31T00:00:00Z", "2027-12-31T23:59:59Z", "2027-12-31", "2028-01-01"),
+            ("2026-02-04", "2026-02-01", "2026-02-01", "2026-02-05"),
+        ]:
+            with self.subTest(lo=lo, hi=hi):
+                result = self.call("jira/issues:search", JIRA, {"created_from": lo, "created_to": hi})
+                self.assertEqual(result.status_code, 200)
+                self.assertEqual(
+                    self.calls[-1].url.params["jql"],
+                    f'project = "ABC" AND created >= "{start}" AND created < "{end}" ORDER BY created DESC',
+                )
+        for when in ("2027-02-29", "9999-12-31"):
+            self.assertEqual(self.call("jira/issues:search", JIRA, {"created_to": when}).status_code, 422)
+        self.assertEqual(len(self.calls), 3)
+
+    def test_comment_sort_preserves_the_requested_direction(self):
+        self.reply = lambda request: httpx.Response(
+            200, json={"key": "ABC-3", "fields": {"project": {"key": "ABC"}}, "comments": []},
+        )
+        for value, expected in ((None, None), ("created", "created"), ("created ASC", "created"),
+                                ("created DESC", "-created"), ("-created", "-created")):
+            result = self.call("jira/issues/comments:list", JIRA, {"issue_id": "ABC-3", "orderBy": value})
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(self.calls[-1].url.params.get("orderBy"), expected)
+        count = len(self.calls)
+        invalid = self.call("jira/issues/comments:list", JIRA, {"issue_id": "ABC-3", "orderBy": "bogus"})
+        self.assertEqual(invalid.status_code, 422)
+        self.assertEqual(len(self.calls), count)
