@@ -111,3 +111,21 @@ class JiraProjectTests(BridgeCase):
         invalid = self.call("jira/issues/comments:list", JIRA, {"issue_id": "ABC-3", "orderBy": "bogus"})
         self.assertEqual(invalid.status_code, 422)
         self.assertEqual(len(self.calls), count)
+
+    def test_assigned_tasks_use_authenticated_jira_identity_and_selected_project(self):
+        self.reply = lambda request: httpx.Response(200, json={"issues": []})
+        foreign = self.call("jira/issues:search", JIRA, {"assigned_to_me": True, "project": "FOREIGN"})
+        self.assertEqual(foreign.status_code, 403)
+        self.assertFalse(self.calls)
+        result = self.call("jira/issues:search", JIRA, {
+            "assigned_to_me": True, "issue_types": ["Task"], "assignee": "other",
+        })
+        self.assertEqual(self.calls[-1].url.params["jql"],
+                         'project = "ABC" AND assignee = currentUser() AND issuetype in ("Task") ORDER BY created DESC')
+        self.assertEqual(result.json()["upstream"], {"issues": [], "total": 0, "assigned_to_me": True})
+        for invalid in ("true", "other", None, 1):
+            self.assertEqual(self.call("jira/issues:search", JIRA, {"assigned_to_me": invalid}).status_code, 422)
+        self.assertEqual(len(self.calls), 1)
+        ordinary = self.call("jira/issues:search", JIRA, {})
+        self.assertNotIn("assigned_to_me", ordinary.json()["upstream"])
+        self.assertNotIn("assignee", self.calls[-1].url.params["jql"])

@@ -45,3 +45,5 @@ Successful responses contain filtered `upstream` data and `meta` with timing and
 Issue search interprets both date limits as inclusive calendar days in Jira's time zone. Equal limits select one day. The upper JQL limit is midnight on the following day. The comments endpoint accepts `created ASC` and `created DESC` or their Jira equivalents `created` and `-created`. Project membership is checked before requesting comments.
 
 See [Jira date fields](https://support.atlassian.com/jira-software-cloud/docs/jql-fields/) and [the comments API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/).
+
+For personal task reads, the boolean `assigned_to_me` adds [Jira's currentUser()](https://support.atlassian.com/jira-software-cloud/docs/jql-functions/) to the project-scoped query. The caller cannot select a user name through this filter. The API acknowledges the filter on the result page so the bridge can reject a response from an earlier API.

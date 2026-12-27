@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, HTTPException, Request
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, StrictBool, field_validator
 
 from app.core.personal import PersonalAccess, Provider
 from app.http.client import call_upstream
@@ -73,6 +73,7 @@ def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[L
 
 
 class SearchBody(BaseModel):
+    assigned_to_me: StrictBool = False
     text: Optional[str] = None
     created_from: Optional[date] = None
     created_to: Optional[date] = None
@@ -145,6 +146,9 @@ def _build_jql(b: SearchBody, access: PersonalAccess) -> str:
         created_from, created_to = created_to, created_from
 
     clauses = [f"project = {_q(access.target['project'])}"]
+    if b.assigned_to_me:
+        # Resolved by Jira against the grant of the selected connection.
+        clauses.append("assignee = currentUser()")
     if b.text:
         clauses.append(f"text ~ {_q(b.text)}")
     if created_from:
@@ -215,6 +219,9 @@ async def search(request: Request, access: Provider, body: SearchBody = Body(...
             for issue in issues
         ],
     }
+
+    if body.assigned_to_me:
+        filtered["assigned_to_me"] = True
 
     return await passthrough_with_meta(
         filtered,
