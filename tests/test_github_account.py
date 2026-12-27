@@ -253,3 +253,13 @@ class GitHubAccount(BridgeCase):
         self.assertEqual(self.calls[-2].url.path, "/repos/example/demo/pulls/9")
         self.assertEqual(self.calls[-1].url.path, "/repos/example/demo/issues/9/comments")
         self.assertEqual(json.loads(self.calls[-1].content), {"body": "Reviewed"})
+
+    def test_recent_authored_includes_closed_and_open(self):
+        self.reply = lambda request: httpx.Response(
+            200, json=search(pull(repo="demo")) if request.url.path == "/search/issues" else membership("demo"))
+        for bad in ({"state": "open"}, {"state": "all", "direction": "asc"}):
+            self.assertEqual(self.list_pulls(pull_filter="recent_authored", **bad).status_code, 422)
+        out = self.list_pulls(pull_filter="recent_authored", state="all")
+        self.assertEqual(out.status_code, 200)
+        self.assertEqual(out.json()["upstream"]["pull_filter"], "recent_authored")
+        self.assertRegex(self.calls[-1].url.params["q"], r"^is:pr user:example author:@me updated:>=\d{4}-\d\d-\d\dT")
