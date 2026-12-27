@@ -18,7 +18,7 @@ def _base_url(access: PersonalAccess) -> str:
     return "https://api.atlassian.com/ex/jira/" + access.target["cloud_id"]
 
 
-async def _comment_url(issue_id: str, access: PersonalAccess) -> str:
+async def _load_issue(issue_id: str, access: PersonalAccess, fields: str):
     project = access.target["project"]
     # Numeric IDs and aliases cannot establish the selected project.
     key = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)-[1-9][0-9]*", issue_id)
@@ -26,11 +26,17 @@ async def _comment_url(issue_id: str, access: PersonalAccess) -> str:
         raise HTTPException(403, "Issue key outside the selected project.")
     issue = f"{_base_url(access)}/rest/api/3/issue/{issue_id.upper()}"
     # A previous key can still resolve after an issue moves to another project.
-    check, _, _ = await call_upstream("GET", issue, access=access, params={"fields": "project"})
-    data = check.json()
-    current = ((data.get("fields") or {}).get("project") or {}).get("key")
-    if current != project or data.get("key") != issue_id.upper():
+    response, elapsed, retries = await call_upstream("GET", issue, access=access, params={"fields": fields})
+    data = response.json()
+    returned = data.get("fields")
+    current = returned.get("project") if isinstance(returned, dict) else None
+    if not isinstance(current, dict) or current.get("key") != project or data.get("key") != issue_id.upper():
         raise HTTPException(403, "Issue outside the selected project.")
+    return issue, response, elapsed, retries
+
+
+async def _comment_url(issue_id: str, access: PersonalAccess) -> str:
+    issue, _, _, _ = await _load_issue(issue_id, access, "project")
     return issue + "/comment"
 
 
@@ -73,6 +79,7 @@ def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[L
 
 
 class SearchBody(BaseModel):
+    issue_id: Optional[str] = None
     assigned_to_me: StrictBool = False
     text: Optional[str] = None
     created_from: Optional[date] = None
@@ -182,6 +189,32 @@ def _extract_comment_text(node: dict) -> Optional[str]:
 
 @router.post("/issues:search", summary="Search issues (POST body)")
 async def search(request: Request, access: Provider, body: SearchBody = Body(...)):
+    if "issue_id" in body.model_fields_set:
+        # A null key must never become an unfiltered project search.
+        if not body.issue_id or any((
+            body.assigned_to_me, body.text, body.created_from, body.created_to,
+            body.issue_types, body.fields, body.expand,
+        )):
+            raise HTTPException(422, "Specify one issue key without additional search filters.")
+        _, response, elapsed, retries = await _load_issue(body.issue_id, access, "project,summary,status")
+        key = body.issue_id.upper()
+        fields = response.json()["fields"]
+        status = fields.get("status")
+        name = status.get("name") if isinstance(status, dict) else None
+        if not all(isinstance(value, str) and value.strip() for value in (fields.get("summary"), name)):
+            raise HTTPException(502, "Incomplete Jira issue response.")
+        row = {"key": key, "summary": fields["summary"], "status": name}
+        return await passthrough_with_meta(
+            {"issue_id": key, "total": 1, "issues": [row]},
+            response.status_code,
+            service="jira",
+            endpoint="issues:search",
+            upstream_ms=elapsed,
+            total_ms=elapsed,
+            retries=retries,
+            trace_id=request.headers.get("x-trace-id", ""),
+        )
+
     url = f"{_base_url(access)}/rest/api/3/search/jql"
     jql = _build_jql(body, access)
 

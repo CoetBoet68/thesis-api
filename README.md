@@ -42,6 +42,8 @@ An unfiltered request still returns a list in `upstream`. A successful filtered 
 
 Calendar bodies must supply the matching `calendarId`. Jira builds its own project-scoped query and verifies the current issue key and project before reading or adding comments.
 
+To summarise a single Jira issue, send only `{"issue_id":"ABC-32"}` to `/personal/jira/issues:search`. The API uses the signed-in user's [Get issue](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get) request and checks the current key and project, including when Jira resolves an old alias. A moved or renamed issue cannot satisfy the request. A successful response includes `upstream.issue_id`, a total of one and one entry in `upstream.issues` containing the key, summary and status. Clients must verify the acknowledgement and returned key before displaying or generating an answer. Omit `issue_id` for the regular search path.
+
 Successful responses contain filtered `upstream` data and `meta` with timing and status. Missing service configuration returns 503. Bad service credentials return 401 with a Basic challenge. A provider 401 has no Basic challenge so the workspace can prompt for reconnection. Missing or invalid personal context returns 400 and a resource mismatch returns 403. The service never follows provider redirects or retries a failed write. Check the provider before resubmitting an action after a timeout.
 
 ### Jira dates and comment order
