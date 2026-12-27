@@ -64,9 +64,7 @@ def _normalize_time_range(body: GCalListBody) -> GCalListBody:
         if tmin == tmax:  # avoid zero-length interval
             tmax = tmax + timedelta(hours=1)
 
-    elif tmin and not tmax:
-        tmax = tmin + timedelta(hours=1)
-
+    # An upcoming list is bounded by maxResults, not by an invented end time.
     elif tmax and not tmin:
         tmin = tmax - timedelta(hours=1)
 
