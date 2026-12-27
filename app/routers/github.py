@@ -6,7 +6,7 @@ import asyncio
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import AfterValidator, BaseModel, Field, field_validator
@@ -23,6 +23,15 @@ _HTML_PR = re.compile(
 )
 _PAGE_SIZE = 100
 _MAX_MEMBERSHIP_PAGES = 100
+# The selected installation may belong to a team. GitHub resolves @me from
+# the user's OAuth token, independently of the installation owner.
+_FILTERS = {
+    "required": "review:required",
+    "requested": "user-review-requested:@me",
+    "unreviewed": "review:none",
+    "authored": "author:@me",
+    "assigned": "assignee:@me",
+}
 
 
 def _repo_name(value: str) -> str:
@@ -45,6 +54,7 @@ class PRGetBody(Account):
 
 class PRListBody(Account):
     repo: Repository | None = None
+    pull_filter: Literal["required", "requested", "unreviewed", "authored", "assigned"] | None = None
     state: str = "open"
     head: str | None = None
     base: str | None = None
@@ -197,9 +207,14 @@ async def _pull(access: PersonalAccess, body: PRGetBody):
 
 
 def _search_params(body: PRListBody, installation: Installation):
-    parts = ["is:pr", f"{installation.qualifier}:{installation.owner}"]
+    scope = f"{installation.qualifier}:{installation.owner}"
+    if body.repo:
+        scope = f"repo:{installation.owner}/{installation.require(body.repo)}"
+    parts = ["is:pr", scope]
     if body.state != "all":
         parts.append(f"is:{body.state}")
+    if body.pull_filter:
+        parts.append(_FILTERS[body.pull_filter])
     for branch in ("head", "base"):
         value = getattr(body, branch)
         if value is not None:
@@ -244,6 +259,10 @@ async def _account_pulls(access: PersonalAccess, body: PRListBody):
     await installation.load_page(access, 1)
     if not installation.total:
         raise HTTPException(403, "No repositories available in this GitHub installation.")
+    if body.repo:
+        # A filtered single-repository search requires confirmed membership
+        # before the query, even if the repository is public.
+        await installation.load_remaining(access)
     params = _search_params(body, installation)
     size, page = body.per_page or 30, body.page or 1
     end = size * page
@@ -259,13 +278,16 @@ async def _account_pulls(access: PersonalAccess, body: PRListBody):
             raise _invalid()
         return data
 
-    # Page 1 establishes the owner type. Overlap the search with remaining membership pages.
-    data, remaining = await asyncio.gather(
-        search(1), installation.load_remaining(access), return_exceptions=True
-    )
-    for outcome in (data, remaining):
-        if isinstance(outcome, BaseException):
-            raise outcome
+    if body.repo:
+        data = await search(1)
+    else:
+        # Page 1 establishes the owner type. Overlap the search with remaining membership pages.
+        data, remaining = await asyncio.gather(
+            search(1), installation.load_remaining(access), return_exceptions=True
+        )
+        for outcome in (data, remaining):
+            if isinstance(outcome, BaseException):
+                raise outcome
     if not installation.names:
         raise HTTPException(403, "No repositories available in this GitHub installation.")
     result = []
@@ -277,6 +299,8 @@ async def _account_pulls(access: PersonalAccess, body: PRListBody):
         for item in items:
             row = _search_row(item, installation, body.state)
             if row:
+                if body.repo and row["repo"].lower() != body.repo.lower():
+                    raise _invalid()
                 result.append(row)
         # Apply pagination *after* filtering repositories outside the installation.
         if len(result) >= end or number * _PAGE_SIZE >= total:
@@ -333,7 +357,9 @@ async def get_pull(request: Request, access: Provider, body: PRGetBody):
 @router.post("/pulls:list")
 async def list_pulls(request: Request, access: Provider, body: PRListBody):
     started = time.perf_counter()
-    if not body.repo:
+    if body.pull_filter and body.state != "open":
+        raise HTTPException(422, "Use an open pull request search with this filter.")
+    if not body.repo or body.pull_filter:
         try:
             # Keep paginated work inside the workspace overview's five-second budget.
             async with asyncio.timeout(4.5):
@@ -352,7 +378,10 @@ async def list_pulls(request: Request, access: Provider, body: PRListBody):
             if not _matches(pr, owner, repo, pr.get("number")):
                 raise _invalid()
             rows.append(_summary(pr, repo))
-    return await _result(request, "pulls:list", started, rows)
+    # Distinguish acknowledged filtered replies from the legacy unfiltered
+    # list, including empty pages, so an older API cannot broaden a query.
+    data = {"pull_filter": body.pull_filter, "pulls": rows} if body.pull_filter else rows
+    return await _result(request, "pulls:list", started, data)
 
 
 @router.post("/pulls/comments:create")
