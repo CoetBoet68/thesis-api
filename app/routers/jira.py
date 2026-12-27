@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Body, HTTPException, Request
 from pydantic import BaseModel, StrictBool, field_validator
@@ -81,6 +81,7 @@ def _normalize_issue_types_for_search(values: Optional[List[str]]) -> Optional[L
 class SearchBody(BaseModel):
     issue_id: Optional[str] = None
     assigned_to_me: StrictBool = False
+    work_view: Literal["outstanding", "unassigned_created", "recent"] | None = None
     text: Optional[str] = None
     created_from: Optional[date] = None
     created_to: Optional[date] = None
@@ -153,6 +154,15 @@ def _build_jql(b: SearchBody, access: PersonalAccess) -> str:
         created_from, created_to = created_to, created_from
 
     clauses = [f"project = {_q(access.target['project'])}"]
+    if "work_view" in b.model_fields_set:
+        if (not b.work_view or b.model_fields_set - {"work_view", "maxResults"}):
+            raise HTTPException(422, "Use a single personal work filter.")
+        filters = {
+            "outstanding": "assignee = currentUser() AND statusCategory != Done",
+            "unassigned_created": "creator = currentUser() AND assignee is EMPTY AND statusCategory != Done",
+            "recent": "(creator = currentUser() OR assignee = currentUser()) AND updated >= -14d",
+        }
+        return f"{clauses[0]} AND {filters[b.work_view]} ORDER BY updated DESC, key DESC"
     if b.assigned_to_me:
         # Resolved by Jira against the grant of the selected connection.
         clauses.append("assignee = currentUser()")
@@ -192,7 +202,7 @@ async def search(request: Request, access: Provider, body: SearchBody = Body(...
     if "issue_id" in body.model_fields_set:
         # A null key must never become an unfiltered project search.
         if not body.issue_id or any((
-            body.assigned_to_me, body.text, body.created_from, body.created_to,
+            "work_view" in body.model_fields_set, body.assigned_to_me, body.text, body.created_from, body.created_to,
             body.issue_types, body.fields, body.expand,
         )):
             raise HTTPException(422, "Specify one issue key without additional search filters.")
@@ -231,6 +241,8 @@ async def search(request: Request, access: Provider, body: SearchBody = Body(...
     upstream_resp, upstream_ms, retries = await call_upstream("GET", url, access=access, params=params)
 
     raw = upstream_resp.json()
+    if body.work_view and (not isinstance(raw, dict) or "issues" not in raw or raw.get("errorMessages")):
+        raise HTTPException(502, "Jira could not confirm the requested work list.")
 
     # Enhanced search can omit a global total. Count this page in that case.
     issues = raw.get("issues", [])
@@ -255,6 +267,9 @@ async def search(request: Request, access: Provider, body: SearchBody = Body(...
 
     if body.assigned_to_me:
         filtered["assigned_to_me"] = True
+    if body.work_view:
+        filtered["work_view"] = body.work_view
+        filtered["more"] = bool(raw.get("nextPageToken") or raw.get("isLast") is False)
 
     return await passthrough_with_meta(
         filtered,

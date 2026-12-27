@@ -6,6 +6,7 @@ import asyncio
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
@@ -30,6 +31,7 @@ _FILTERS = {
     "requested": "user-review-requested:@me",
     "unreviewed": "review:none",
     "authored": "author:@me",
+    "recent_authored": "author:@me",
     "assigned": "assignee:@me",
 }
 
@@ -54,7 +56,7 @@ class PRGetBody(Account):
 
 class PRListBody(Account):
     repo: Repository | None = None
-    pull_filter: Literal["required", "requested", "unreviewed", "authored", "assigned"] | None = None
+    pull_filter: Literal["required", "requested", "unreviewed", "authored", "assigned", "recent_authored"] | None = None
     state: str = "open"
     head: str | None = None
     base: str | None = None
@@ -215,6 +217,9 @@ def _search_params(body: PRListBody, installation: Installation):
         parts.append(f"is:{body.state}")
     if body.pull_filter:
         parts.append(_FILTERS[body.pull_filter])
+        if body.pull_filter == "recent_authored":
+            since = datetime.now(timezone.utc) - timedelta(days=14)
+            parts.append("updated:>=" + since.strftime("%Y-%m-%dT%H:%M:%SZ"))
     for branch in ("head", "base"):
         value = getattr(body, branch)
         if value is not None:
@@ -357,7 +362,10 @@ async def get_pull(request: Request, access: Provider, body: PRGetBody):
 @router.post("/pulls:list")
 async def list_pulls(request: Request, access: Provider, body: PRListBody):
     started = time.perf_counter()
-    if body.pull_filter and body.state != "open":
+    if body.pull_filter == "recent_authored":
+        if body.state != "all" or body.sort != "updated" or body.direction != "desc":
+            raise HTTPException(422, "Use all states sorted by latest update for recent work.")
+    elif body.pull_filter and body.state != "open":
         raise HTTPException(422, "Use an open pull request search with this filter.")
     if not body.repo or body.pull_filter:
         try:

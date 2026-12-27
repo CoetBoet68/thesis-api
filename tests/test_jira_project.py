@@ -175,3 +175,20 @@ class JiraProjectTests(BridgeCase):
         ordinary = self.call("jira/issues:search", JIRA, {})
         self.assertNotIn("assigned_to_me", ordinary.json()["upstream"])
         self.assertNotIn("assignee", self.calls[-1].url.params["jql"])
+
+    def test_scoped_work_filters(self):
+        self.reply = lambda request: httpx.Response(200, json={"issues": [], "isLast": True})
+        for mode, clause in (
+            ("outstanding", "assignee = currentUser() AND statusCategory != Done"),
+            ("unassigned_created", "creator = currentUser() AND assignee is EMPTY AND statusCategory != Done"),
+            ("recent", "(creator = currentUser() OR assignee = currentUser()) AND updated >= -14d"),
+        ):
+            result = self.call("jira/issues:search", JIRA, {"work_view": mode, "maxResults": 25})
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json()["upstream"]["work_view"], mode)
+            self.assertEqual(self.calls[-1].url.params["jql"],
+                             f'project = "ABC" AND {clause} ORDER BY updated DESC, key DESC')
+        for bad in ({"work_view": None}, {"work_view": "all"}, {"text": "test"},
+                    {"issue_id": "ABC-32"}, {"assigned_to_me": True}):
+            self.assertEqual(self.call("jira/issues:search", JIRA, {"work_view": "recent", **bad}).status_code, 422)
+        self.assertEqual(len(self.calls), 3)
