@@ -3,10 +3,56 @@
 import json
 
 import httpx
-from bridge_fixture import JIRA, BridgeCase
+from bridge_fixture import JIRA, TOKEN, BridgeCase
 
 
 class JiraProjectTests(BridgeCase):
+    def test_exact_issue_returns_only_the_requested_current_key_and_fields(self):
+        self.reply = lambda request: httpx.Response(200, json={
+            "key": "ABC-32", "fields": {
+                "project": {"key": "ABC"}, "status": {"name": "Blocked"},
+                "summary": "Check the queue", "description": "Unrequested content",
+            },
+        })
+        result = self.call("jira/issues:search", JIRA, {"issue_id": "abc-32"})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["upstream"], {
+            "issue_id": "ABC-32", "total": 1,
+            "issues": [{"key":"ABC-32", "summary":"Check the queue", "status":"Blocked"}],
+        })
+        request, = self.calls
+        self.assertEqual(request.method, "GET")
+        self.assertEqual(request.url.path, "/ex/jira/" + JIRA["cloud_id"] + "/rest/api/3/issue/ABC-32")
+        self.assertEqual(dict(request.url.params), {"fields": "project,summary,status"})
+        self.assertEqual(request.headers["Authorization"], "Bearer " + TOKEN)
+
+    def test_invalid_key_or_mixed_filters_never_widen_a_search(self):
+        for key in ("KAN-32", "ABC-32/../OTHER", "ABC-32\n", "32", "ABC-0", None, "", 42):
+            result = self.call("jira/issues:search", JIRA, {"issue_id": key})
+            self.assertIn(result.status_code, (403, 422))
+        for filters in ({"assigned_to_me": True}, {"text": "query"}, {"issue_types": ["Task"]},
+                        {"fields": ["description"]}, {"created_from": "2026-01-01"}):
+            result = self.call("jira/issues:search", JIRA, {"issue_id": "ABC-32", **filters})
+            self.assertEqual(result.status_code, 422)
+        self.assertFalse(self.calls)
+
+    def test_exact_issue_rejects_moved_renamed_missing_and_malformed_issues(self):
+        for key, project, status in (
+            ("ABC-33", "ABC", 403), ("ABC-32", "OTHER", 403), ("XYZ-32", "XYZ", 403),
+            ("ABC-32", None, 403), ("ABC-32", "ABC", 502),
+        ):
+            self.reply = lambda request: httpx.Response(200, json={
+                "key": key, "fields": {"project": {"key": project}, "summary": "Hidden value"},
+            })
+            result = self.call("jira/issues:search", JIRA, {"issue_id": "ABC-32"})
+            self.assertEqual(result.status_code, status)
+            self.assertNotIn("Hidden value", result.text)
+        self.reply = lambda request: httpx.Response(404, json={"message": "Hidden value"})
+        result = self.call("jira/issues:search", JIRA, {"issue_id": "ABC-32"})
+        self.assertEqual(result.status_code, 404)
+        self.assertNotIn("Hidden value", result.text)
+        self.assertTrue(all(call.url.path.endswith("/issue/ABC-32") for call in self.calls))
+
     def test_search_is_always_bound_and_counts_returned_page(self):
         self.reply = lambda request: httpx.Response(
             200,
