@@ -94,6 +94,72 @@ class GitHubAccount(BridgeCase):
             ["1", "2"],
         )
 
+    def test_search_distinguishes_merge_requirements_reviewers_authors_and_assignees(self):
+        self.reply = lambda request: httpx.Response(
+            200,
+            json=(
+                search(pull(repo="outside"), pull(repo="demo"))
+                if request.url.path == "/search/issues"
+                else membership("demo", kind="Organization")
+            ),
+        )
+        for choice, clause in (
+            ("required", "review:required"),
+            ("requested", "user-review-requested:@me"),
+            ("unreviewed", "review:none"),
+            ("authored", "author:@me"),
+            ("assigned", "assignee:@me"),
+        ):
+            with self.subTest(choice=choice):
+                result = self.list_pulls(pull_filter=choice)
+                self.assertEqual(result.status_code, 200)
+                page = result.json()["upstream"]
+                self.assertEqual(page["pull_filter"], choice)
+                self.assertEqual([pr["repo"] for pr in page["pulls"]], ["demo"])
+                request = self.calls[-1]
+                self.assertEqual(request.url.params["q"], f"is:pr org:example is:open {clause}")
+                self.assertEqual(request.headers["Authorization"], "Bearer " + TOKEN)
+
+    def test_filtered_single_repo_requires_membership_and_refuses_other_installed_results(self):
+        response = search()
+        self.reply = lambda request: httpx.Response(
+            200,
+            json=response if request.url.path == "/search/issues" else membership("Demo", "work"),
+        )
+        result = self.list_pulls(repo="unknown", pull_filter="required")
+        self.assertEqual(result.status_code, 403)
+        self.assertEqual(len(self.calls), 1)
+        result = self.list_pulls(repo="demo", pull_filter="requested")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["upstream"], {"pull_filter": "requested", "pulls": []})
+        self.assertEqual(
+            self.calls[-1].url.params["q"], "is:pr repo:example/Demo is:open user-review-requested:@me"
+        )
+        response = search(pull(repo="work"))
+        result = self.list_pulls(repo="demo", pull_filter="requested")
+        self.assertEqual(result.status_code, 502)
+        self.assertNotIn("Sample", result.text)
+
+    def test_filtered_repository_past_first_membership_page(self):
+        def reply(request):
+            if request.url.path == "/search/issues":
+                return httpx.Response(200, json=search(pull(repo="last")))
+            names = [f"repo-{i}" for i in range(100)] if request.url.params["page"] == "1" else ["last"]
+            return httpx.Response(200, json=membership(*names, total=101))
+
+        self.reply = reply
+        result = self.list_pulls(repo="last", pull_filter="unreviewed")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["upstream"]["pulls"][0]["repo"], "last")
+        self.assertEqual([call.url.params["page"] for call in self.calls], ["1", "2", "1"])
+
+    def test_bad_filter_cannot_inject_or_drop_search_scope(self):
+        for choice in ("review-requested:other", "assigned OR org:other", "", True, ["authored"]):
+            self.assertEqual(self.list_pulls(pull_filter=choice).status_code, 422)
+        for state in ("closed", "all"):
+            self.assertEqual(self.list_pulls(pull_filter="requested", state=state).status_code, 422)
+        self.assertFalse(self.calls)
+
     def test_account_search_continues_when_first_search_page_is_outside_installation(self):
         def reply(request):
             if request.url.path != "/search/issues":
