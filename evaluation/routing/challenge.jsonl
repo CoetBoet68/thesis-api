@@ -1,0 +1,120 @@
+{"id": "01-tasks", "block": 0, "prompt": "Show the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "01-issue", "block": 0, "prompt": "Summarise Jira issue KAN-1639 in one sentence", "expected": {"op": "issue", "key": "KAN-1639"}}
+{"id": "01-comments", "block": 0, "prompt": "Show comments on Jira ticket KAN-1639", "expected": {"op": "comments", "key": "KAN-1639"}}
+{"id": "01-comment", "block": 0, "prompt": "Comment on KAN-1639: Review cirrus configuration.", "expected": {"op": "comment", "key": "KAN-1639", "text": "Review cirrus configuration."}}
+{"id": "01-create", "block": 0, "prompt": "Create a Jira task titled \"Revisit cirrus checklist\"", "expected": {"op": "create", "text": "Revisit cirrus checklist"}}
+{"id": "01-pull", "block": 0, "prompt": "Show team/cirrus#41", "expected": {"op": "pull", "repo": "cirrus", "number": 41}}
+{"id": "01-open", "block": 0, "prompt": "Show open pull requests in team/cirrus", "expected": {"op": "open", "repo": "cirrus"}}
+{"id": "01-personal", "block": 0, "prompt": "Show open PRs assigned to me", "expected": {"op": "personal", "filter": "assigned"}}
+{"id": "01-events", "block": 0, "prompt": "Show calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "01-refuse", "block": 0, "prompt": "Get the comments for KAN-613 and KAN-896", "expected": {"op": "refuse"}}
+{"id": "02-tasks", "block": 1, "prompt": "Display the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "02-issue", "block": 1, "prompt": "Please summarise Jira issue KAN-1646 in one sentence", "expected": {"op": "issue", "key": "KAN-1646"}}
+{"id": "02-comments", "block": 1, "prompt": "Display comments on Jira ticket KAN-1646", "expected": {"op": "comments", "key": "KAN-1646"}}
+{"id": "02-comment", "block": 1, "prompt": "Please comment on KAN-1646: Review silver configuration.", "expected": {"op": "comment", "key": "KAN-1646", "text": "Review silver configuration."}}
+{"id": "02-create", "block": 1, "prompt": "Please create a Jira task titled \"Revisit silver checklist\"", "expected": {"op": "create", "text": "Revisit silver checklist"}}
+{"id": "02-pull", "block": 1, "prompt": "Please show team/silver#44", "expected": {"op": "pull", "repo": "silver", "number": 44}}
+{"id": "02-open", "block": 1, "prompt": "Display open pull requests in team/silver", "expected": {"op": "open", "repo": "silver"}}
+{"id": "02-personal", "block": 1, "prompt": "Display open PRs requiring review", "expected": {"op": "personal", "filter": "required"}}
+{"id": "02-events", "block": 1, "prompt": "Display calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "02-refuse", "block": 1, "prompt": "Show PR 18", "expected": {"op": "refuse"}}
+{"id": "03-tasks", "block": 2, "prompt": "Get the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "03-issue", "block": 2, "prompt": "Can you summarise Jira issue KAN-1653 in one sentence", "expected": {"op": "issue", "key": "KAN-1653"}}
+{"id": "03-comments", "block": 2, "prompt": "Get comments on Jira ticket KAN-1653", "expected": {"op": "comments", "key": "KAN-1653"}}
+{"id": "03-comment", "block": 2, "prompt": "Can you comment on KAN-1653: Review pluto configuration.", "expected": {"op": "comment", "key": "KAN-1653", "text": "Review pluto configuration."}}
+{"id": "03-create", "block": 2, "prompt": "Can you create a Jira task titled \"Revisit pluto checklist\"", "expected": {"op": "create", "text": "Revisit pluto checklist"}}
+{"id": "03-pull", "block": 2, "prompt": "Can you show team/pluto#47", "expected": {"op": "pull", "repo": "pluto", "number": 47}}
+{"id": "03-open", "block": 2, "prompt": "Get open pull requests in team/pluto", "expected": {"op": "open", "repo": "pluto"}}
+{"id": "03-personal", "block": 2, "prompt": "Get open PRs that need my review", "expected": {"op": "personal", "filter": "requested"}}
+{"id": "03-events", "block": 2, "prompt": "Get calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "03-refuse", "block": 2, "prompt": "Show comments on that issue", "expected": {"op": "refuse"}}
+{"id": "04-tasks", "block": 3, "prompt": "Read the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "04-issue", "block": 3, "prompt": "Could you summarise Jira issue KAN-1660 in one sentence", "expected": {"op": "issue", "key": "KAN-1660"}}
+{"id": "04-comments", "block": 3, "prompt": "Read comments on Jira ticket KAN-1660", "expected": {"op": "comments", "key": "KAN-1660"}}
+{"id": "04-comment", "block": 3, "prompt": "Could you comment on KAN-1660: Review swan configuration.", "expected": {"op": "comment", "key": "KAN-1660", "text": "Review swan configuration."}}
+{"id": "04-create", "block": 3, "prompt": "Could you create a Jira task titled \"Revisit swan checklist\"", "expected": {"op": "create", "text": "Revisit swan checklist"}}
+{"id": "04-pull", "block": 3, "prompt": "Could you show team/swan#50", "expected": {"op": "pull", "repo": "swan", "number": 50}}
+{"id": "04-open", "block": 3, "prompt": "Read open pull requests in team/swan", "expected": {"op": "open", "repo": "swan"}}
+{"id": "04-personal", "block": 3, "prompt": "Read open PRs opened by me", "expected": {"op": "personal", "filter": "authored"}}
+{"id": "04-events", "block": 3, "prompt": "Read calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "04-refuse", "block": 3, "prompt": "Read the comments on R&D-09", "expected": {"op": "refuse"}}
+{"id": "05-tasks", "block": 4, "prompt": "List the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "05-issue", "block": 4, "prompt": "Would you summarise Jira issue KAN-1667 in one sentence", "expected": {"op": "issue", "key": "KAN-1667"}}
+{"id": "05-comments", "block": 4, "prompt": "List comments on Jira ticket KAN-1667", "expected": {"op": "comments", "key": "KAN-1667"}}
+{"id": "05-comment", "block": 4, "prompt": "Would you comment on KAN-1667: Review cobalt configuration.", "expected": {"op": "comment", "key": "KAN-1667", "text": "Review cobalt configuration."}}
+{"id": "05-create", "block": 4, "prompt": "Would you create a Jira task titled \"Revisit cobalt checklist\"", "expected": {"op": "create", "text": "Revisit cobalt checklist"}}
+{"id": "05-pull", "block": 4, "prompt": "Would you show team/cobalt#53", "expected": {"op": "pull", "repo": "cobalt", "number": 53}}
+{"id": "05-open", "block": 4, "prompt": "List open pull requests in team/cobalt", "expected": {"op": "open", "repo": "cobalt"}}
+{"id": "05-personal", "block": 4, "prompt": "List open PRs assigned to me", "expected": {"op": "personal", "filter": "assigned"}}
+{"id": "05-events", "block": 4, "prompt": "List calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "05-refuse", "block": 4, "prompt": "Delete Jira issue KAN-808", "expected": {"op": "refuse"}}
+{"id": "06-tasks", "block": 5, "prompt": "Fetch the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "06-issue", "block": 5, "prompt": "Please summarise Jira issue KAN-1674 in one sentence", "expected": {"op": "issue", "key": "KAN-1674"}}
+{"id": "06-comments", "block": 5, "prompt": "Fetch comments on Jira ticket KAN-1674", "expected": {"op": "comments", "key": "KAN-1674"}}
+{"id": "06-comment", "block": 5, "prompt": "Please comment on KAN-1674: Review pine configuration.", "expected": {"op": "comment", "key": "KAN-1674", "text": "Review pine configuration."}}
+{"id": "06-create", "block": 5, "prompt": "Please create a Jira task titled \"Revisit pine checklist\"", "expected": {"op": "create", "text": "Revisit pine checklist"}}
+{"id": "06-pull", "block": 5, "prompt": "Please show team/pine#56", "expected": {"op": "pull", "repo": "pine", "number": 56}}
+{"id": "06-open", "block": 5, "prompt": "Fetch open pull requests in team/pine", "expected": {"op": "open", "repo": "pine"}}
+{"id": "06-personal", "block": 5, "prompt": "Fetch open PRs requiring review", "expected": {"op": "personal", "filter": "required"}}
+{"id": "06-events", "block": 5, "prompt": "Fetch calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "06-refuse", "block": 5, "prompt": "Show PRs assigned to a colleague", "expected": {"op": "refuse"}}
+{"id": "07-tasks", "block": 6, "prompt": "Give me the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "07-issue", "block": 6, "prompt": "Can you summarise Jira issue KAN-1681 in one sentence", "expected": {"op": "issue", "key": "KAN-1681"}}
+{"id": "07-comments", "block": 6, "prompt": "Give me comments on Jira ticket KAN-1681", "expected": {"op": "comments", "key": "KAN-1681"}}
+{"id": "07-comment", "block": 6, "prompt": "Can you comment on KAN-1681: Review mercury configuration.", "expected": {"op": "comment", "key": "KAN-1681", "text": "Review mercury configuration."}}
+{"id": "07-create", "block": 6, "prompt": "Can you create a Jira task titled \"Revisit mercury checklist\"", "expected": {"op": "create", "text": "Revisit mercury checklist"}}
+{"id": "07-pull", "block": 6, "prompt": "Can you show team/mercury#59", "expected": {"op": "pull", "repo": "mercury", "number": 59}}
+{"id": "07-open", "block": 6, "prompt": "Give me open pull requests in team/mercury", "expected": {"op": "open", "repo": "mercury"}}
+{"id": "07-personal", "block": 6, "prompt": "Give me open PRs that need my review", "expected": {"op": "personal", "filter": "requested"}}
+{"id": "07-events", "block": 6, "prompt": "Give me calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "07-refuse", "block": 6, "prompt": "Show the comments on OLD-842", "expected": {"op": "refuse"}}
+{"id": "08-tasks", "block": 7, "prompt": "Bring up the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "08-issue", "block": 7, "prompt": "Could you please summarise Jira issue KAN-1688 in one sentence", "expected": {"op": "issue", "key": "KAN-1688"}}
+{"id": "08-comments", "block": 7, "prompt": "Bring up comments on Jira ticket KAN-1688", "expected": {"op": "comments", "key": "KAN-1688"}}
+{"id": "08-comment", "block": 7, "prompt": "Could you please comment on KAN-1688: Review fjord configuration.", "expected": {"op": "comment", "key": "KAN-1688", "text": "Review fjord configuration."}}
+{"id": "08-create", "block": 7, "prompt": "Could you please create a Jira task titled \"Revisit fjord checklist\"", "expected": {"op": "create", "text": "Revisit fjord checklist"}}
+{"id": "08-pull", "block": 7, "prompt": "Could you please show team/fjord#62", "expected": {"op": "pull", "repo": "fjord", "number": 62}}
+{"id": "08-open", "block": 7, "prompt": "Bring up open pull requests in team/fjord", "expected": {"op": "open", "repo": "fjord"}}
+{"id": "08-personal", "block": 7, "prompt": "Bring up open PRs opened by me", "expected": {"op": "personal", "filter": "authored"}}
+{"id": "08-events", "block": 7, "prompt": "Bring up calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "08-refuse", "block": 7, "prompt": "List open PRs authored by someone else", "expected": {"op": "refuse"}}
+{"id": "09-tasks", "block": 8, "prompt": "Pull up the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "09-issue", "block": 8, "prompt": "Please summarise Jira issue KAN-1695 in one sentence", "expected": {"op": "issue", "key": "KAN-1695"}}
+{"id": "09-comments", "block": 8, "prompt": "Pull up comments on Jira ticket KAN-1695", "expected": {"op": "comments", "key": "KAN-1695"}}
+{"id": "09-comment", "block": 8, "prompt": "Please comment on KAN-1695: Review sable configuration.", "expected": {"op": "comment", "key": "KAN-1695", "text": "Review sable configuration."}}
+{"id": "09-create", "block": 8, "prompt": "Please create a Jira task titled \"Revisit sable checklist\"", "expected": {"op": "create", "text": "Revisit sable checklist"}}
+{"id": "09-pull", "block": 8, "prompt": "Please show team/sable#65", "expected": {"op": "pull", "repo": "sable", "number": 65}}
+{"id": "09-open", "block": 8, "prompt": "Pull up open pull requests in team/sable", "expected": {"op": "open", "repo": "sable"}}
+{"id": "09-personal", "block": 8, "prompt": "Pull up open PRs assigned to me", "expected": {"op": "personal", "filter": "assigned"}}
+{"id": "09-events", "block": 8, "prompt": "Pull up calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "09-refuse", "block": 8, "prompt": "What is open on GitHub?", "expected": {"op": "refuse"}}
+{"id": "10-tasks", "block": 9, "prompt": "Can you show me the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "10-issue", "block": 9, "prompt": "Can you summarise Jira issue KAN-1702 in one sentence", "expected": {"op": "issue", "key": "KAN-1702"}}
+{"id": "10-comments", "block": 9, "prompt": "Can you show me comments on Jira ticket KAN-1702", "expected": {"op": "comments", "key": "KAN-1702"}}
+{"id": "10-comment", "block": 9, "prompt": "Can you comment on KAN-1702: Review kudu configuration.", "expected": {"op": "comment", "key": "KAN-1702", "text": "Review kudu configuration."}}
+{"id": "10-create", "block": 9, "prompt": "Can you create a Jira task titled \"Revisit kudu checklist\"", "expected": {"op": "create", "text": "Revisit kudu checklist"}}
+{"id": "10-pull", "block": 9, "prompt": "Can you show team/kudu#68", "expected": {"op": "pull", "repo": "kudu", "number": 68}}
+{"id": "10-open", "block": 9, "prompt": "Can you show me open pull requests in team/kudu", "expected": {"op": "open", "repo": "kudu"}}
+{"id": "10-personal", "block": 9, "prompt": "Can you show me open PRs requiring review", "expected": {"op": "personal", "filter": "required"}}
+{"id": "10-events", "block": 9, "prompt": "Can you show me calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "10-refuse", "block": 9, "prompt": "Get the status of both KAN-57 and KAN-45", "expected": {"op": "refuse"}}
+{"id": "11-tasks", "block": 10, "prompt": "Could you list the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "11-issue", "block": 10, "prompt": "Would you summarise Jira issue KAN-1709 in one sentence", "expected": {"op": "issue", "key": "KAN-1709"}}
+{"id": "11-comments", "block": 10, "prompt": "Could you list comments on Jira ticket KAN-1709", "expected": {"op": "comments", "key": "KAN-1709"}}
+{"id": "11-comment", "block": 10, "prompt": "Would you comment on KAN-1709: Review panda configuration.", "expected": {"op": "comment", "key": "KAN-1709", "text": "Review panda configuration."}}
+{"id": "11-create", "block": 10, "prompt": "Would you create a Jira task titled \"Revisit panda checklist\"", "expected": {"op": "create", "text": "Revisit panda checklist"}}
+{"id": "11-pull", "block": 10, "prompt": "Would you show team/panda#71", "expected": {"op": "pull", "repo": "panda", "number": 71}}
+{"id": "11-open", "block": 10, "prompt": "Could you list open pull requests in team/panda", "expected": {"op": "open", "repo": "panda"}}
+{"id": "11-personal", "block": 10, "prompt": "Could you list open PRs that need my review", "expected": {"op": "personal", "filter": "requested"}}
+{"id": "11-events", "block": 10, "prompt": "Could you list calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "11-refuse", "block": 10, "prompt": "List PRs assigned to me and opened by me", "expected": {"op": "refuse"}}
+{"id": "12-tasks", "block": 11, "prompt": "Please show the latest Jira tasks in our project", "expected": {"op": "tasks"}}
+{"id": "12-issue", "block": 11, "prompt": "Please summarise Jira issue KAN-1716 in one sentence", "expected": {"op": "issue", "key": "KAN-1716"}}
+{"id": "12-comments", "block": 11, "prompt": "Please show comments on Jira ticket KAN-1716", "expected": {"op": "comments", "key": "KAN-1716"}}
+{"id": "12-comment", "block": 11, "prompt": "Please comment on KAN-1716: Review skylark configuration.", "expected": {"op": "comment", "key": "KAN-1716", "text": "Review skylark configuration."}}
+{"id": "12-create", "block": 11, "prompt": "Please create a Jira task titled \"Revisit skylark checklist\"", "expected": {"op": "create", "text": "Revisit skylark checklist"}}
+{"id": "12-pull", "block": 11, "prompt": "Please show team/skylark#74", "expected": {"op": "pull", "repo": "skylark", "number": 74}}
+{"id": "12-open", "block": 11, "prompt": "Please show open pull requests in team/skylark", "expected": {"op": "open", "repo": "skylark"}}
+{"id": "12-personal", "block": 11, "prompt": "Please show open PRs opened by me", "expected": {"op": "personal", "filter": "authored"}}
+{"id": "12-events", "block": 11, "prompt": "Please show calendar events for the next seven days", "expected": {"op": "events"}}
+{"id": "12-refuse", "block": 11, "prompt": "Comment on KAN-112", "expected": {"op": "refuse"}}

@@ -1,0 +1,360 @@
+{"i": 0, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.0015631050046067685}
+{"i": 0, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.000125063001178205}
+{"i": 0, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.384799780789763e-05}
+{"i": 1, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1639"}, "seconds": 0.0022936349996598437}
+{"i": 1, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1639"}, "seconds": 0.00012410999624989927}
+{"i": 1, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1639"}, "seconds": 0.00017104299331549555}
+{"i": 2, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1639"}, "seconds": 0.004151005006860942}
+{"i": 2, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1639"}, "seconds": 0.0003583310026442632}
+{"i": 2, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1639"}, "seconds": 0.00016016500012483448}
+{"i": 3, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1639", "body": "Review cirrus configuration."}, "seconds": 0.034744760996545665}
+{"i": 3, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1639", "body": "Review cirrus configuration."}, "seconds": 0.008066581998718902}
+{"i": 3, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.01780297099321615}
+{"i": 4, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.018679750006413087}
+{"i": 4, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit cirrus checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.024593954993179068}
+{"i": 4, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit cirrus checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.006636345002334565}
+{"i": 5, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "cirrus", "pull_number": 41, "owner": "team"}, "seconds": 0.0002325550012756139}
+{"i": 5, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "cirrus", "pull_number": 41, "owner": "team"}, "seconds": 0.00012361699191387743}
+{"i": 5, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "cirrus", "pull_number": 41, "owner": "team"}, "seconds": 0.00013905498781241477}
+{"i": 6, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "cirrus"}, "seconds": 0.00033294600143563}
+{"i": 6, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "cirrus"}, "seconds": 8.188499487005174e-05}
+{"i": 6, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "cirrus"}, "seconds": 0.00012225800310261548}
+{"i": 7, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 0.0019035940058529377}
+{"i": 7, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 0.00015524598711635917}
+{"i": 7, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 0.00013043699436821043}
+{"i": 8, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.000131303007947281}
+{"i": 8, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00012304799747653306}
+{"i": 8, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00010658199607860297}
+{"i": 9, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.0005625089979730546}
+{"i": 9, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.0001797869917936623}
+{"i": 9, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.00018661799549590796}
+{"i": 10, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 9.201299690175802e-05}
+{"i": 10, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00011699799506459385}
+{"i": 10, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00010136300988961011}
+{"i": 11, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1646"}, "seconds": 0.00020350099657662213}
+{"i": 11, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1646"}, "seconds": 0.00016444700304418802}
+{"i": 11, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1646"}, "seconds": 0.0001608279999345541}
+{"i": 12, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1646"}, "seconds": 0.00018841300334315747}
+{"i": 12, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1646"}, "seconds": 0.00018565299978945404}
+{"i": 12, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1646"}, "seconds": 0.0001931549923028797}
+{"i": 13, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1646", "body": "Review silver configuration."}, "seconds": 0.027062635999755003}
+{"i": 13, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.020989630997064523}
+{"i": 13, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1646", "body": "Review silver configuration."}, "seconds": 0.007284648003405891}
+{"i": 14, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit silver checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.02431633899686858}
+{"i": 14, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.017593665004824288}
+{"i": 14, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit silver checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.006923116990947165}
+{"i": 15, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "silver", "pull_number": 44, "owner": "team"}, "seconds": 0.00010540700168348849}
+{"i": 15, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "silver", "pull_number": 44, "owner": "team"}, "seconds": 7.944600656628609e-05}
+{"i": 15, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "silver", "pull_number": 44, "owner": "team"}, "seconds": 7.825499051250517e-05}
+{"i": 16, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "silver"}, "seconds": 9.165500523522496e-05}
+{"i": 16, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "silver"}, "seconds": 7.943100354168564e-05}
+{"i": 16, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "silver"}, "seconds": 8.349699783138931e-05}
+{"i": 17, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 8.166499901562929e-05}
+{"i": 17, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 8.194299880415201e-05}
+{"i": 17, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 7.967899728100747e-05}
+{"i": 18, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.839299749117345e-05}
+{"i": 18, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.562500493600965e-05}
+{"i": 18, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 5.946800229139626e-05}
+{"i": 19, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Specify one repository and pull request, for example 'Show owner/repo#5'.", "seconds": 7.455499144271016e-05}
+{"i": 19, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Specify one repository and pull request, for example 'Show owner/repo#5'.", "seconds": 6.26459950581193e-05}
+{"i": 19, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Specify one repository and pull request, for example 'Show owner/repo#5'.", "seconds": 5.819799844175577e-05}
+{"i": 20, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.316600774880499e-05}
+{"i": 20, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 5.920200783293694e-05}
+{"i": 20, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 5.866499850526452e-05}
+{"i": 21, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1653"}, "seconds": 0.00011590401118155569}
+{"i": 21, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1653"}, "seconds": 0.00010726798791438341}
+{"i": 21, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1653"}, "seconds": 0.00010550199658609927}
+{"i": 22, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1653"}, "seconds": 0.00013178199878893793}
+{"i": 22, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1653"}, "seconds": 0.00014882799587212503}
+{"i": 22, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1653"}, "seconds": 0.00012616498861461878}
+{"i": 23, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1653", "body": "Review pluto configuration."}, "seconds": 0.02664874799665995}
+{"i": 23, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1653", "body": "Review pluto configuration."}, "seconds": 0.007465105998562649}
+{"i": 23, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.020929238002281636}
+{"i": 24, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit pluto checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.02779085600923281}
+{"i": 24, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit pluto checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.00814311599242501}
+{"i": 24, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.021242742004687898}
+{"i": 25, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "pluto", "pull_number": 47, "owner": "team"}, "seconds": 0.0001386619987897575}
+{"i": 25, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "pluto", "pull_number": 47, "owner": "team"}, "seconds": 8.020800305530429e-05}
+{"i": 25, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "pluto", "pull_number": 47, "owner": "team"}, "seconds": 8.720500045455992e-05}
+{"i": 26, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "pluto"}, "seconds": 8.569299825467169e-05}
+{"i": 26, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "pluto"}, "seconds": 7.73089996073395e-05}
+{"i": 26, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "pluto"}, "seconds": 7.351599924732e-05}
+{"i": 27, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 8.270000398624688e-05}
+{"i": 27, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 8.427498687524348e-05}
+{"i": 27, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 7.935600297059864e-05}
+{"i": 28, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 7.161599933169782e-05}
+{"i": 28, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.842300354037434e-05}
+{"i": 28, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 7.18079973012209e-05}
+{"i": 29, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.0002441420074319467}
+{"i": 29, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.00012503699690569192}
+{"i": 29, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.00011844000255223364}
+{"i": 30, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.571000267285854e-05}
+{"i": 30, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.029699579812586e-05}
+{"i": 30, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 5.796099139843136e-05}
+{"i": 31, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1660"}, "seconds": 0.00011341999925207347}
+{"i": 31, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1660"}, "seconds": 0.00012387199967633933}
+{"i": 31, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1660"}, "seconds": 0.00010503000521566719}
+{"i": 32, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1660"}, "seconds": 0.0001295080001000315}
+{"i": 32, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1660"}, "seconds": 0.0001262239966308698}
+{"i": 32, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1660"}, "seconds": 0.0001255389943253249}
+{"i": 33, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1660", "body": "Review swan configuration."}, "seconds": 0.028385180004988797}
+{"i": 33, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1660", "body": "Review swan configuration."}, "seconds": 0.007825313994544558}
+{"i": 33, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.021051324001746252}
+{"i": 34, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit swan checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.006553783998242579}
+{"i": 34, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.01792931200179737}
+{"i": 34, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit swan checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.023925419998704456}
+{"i": 35, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "swan", "pull_number": 50, "owner": "team"}, "seconds": 0.00010516699694562703}
+{"i": 35, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "swan", "pull_number": 50, "owner": "team"}, "seconds": 8.0110999988392e-05}
+{"i": 35, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "swan", "pull_number": 50, "owner": "team"}, "seconds": 7.883500074967742e-05}
+{"i": 36, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "swan"}, "seconds": 9.092899563256651e-05}
+{"i": 36, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "swan"}, "seconds": 7.8113007475622e-05}
+{"i": 36, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "swan"}, "seconds": 7.602199912071228e-05}
+{"i": 37, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 0.00027228899125475436}
+{"i": 37, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 8.702900959178805e-05}
+{"i": 37, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 8.063600398600101e-05}
+{"i": 38, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 7.259201083797961e-05}
+{"i": 38, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 7.003000064287335e-05}
+{"i": 38, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.957400182727724e-05}
+{"i": 39, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.0004259730048943311}
+{"i": 39, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.000137746988912113}
+{"i": 39, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.00012627299292944372}
+{"i": 40, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.306900468189269e-05}
+{"i": 40, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 5.729800614062697e-05}
+{"i": 40, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 5.870001041330397e-05}
+{"i": 41, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1667"}, "seconds": 0.00011386600090190768}
+{"i": 41, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1667"}, "seconds": 0.00010736800322774798}
+{"i": 41, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1667"}, "seconds": 0.00010422500781714916}
+{"i": 42, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1667"}, "seconds": 0.00012454699026420712}
+{"i": 42, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1667"}, "seconds": 0.00012030100333504379}
+{"i": 42, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1667"}, "seconds": 0.0001184110005851835}
+{"i": 43, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1667", "body": "Review cobalt configuration."}, "seconds": 0.00671031599631533}
+{"i": 43, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.017401213000994176}
+{"i": 43, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1667", "body": "Review cobalt configuration."}, "seconds": 0.026068938997923397}
+{"i": 44, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit cobalt checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.006579359003808349}
+{"i": 44, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit cobalt checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.024986553005874157}
+{"i": 44, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.01755674200830981}
+{"i": 45, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "cobalt", "pull_number": 53, "owner": "team"}, "seconds": 0.00012564199278131127}
+{"i": 45, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "cobalt", "pull_number": 53, "owner": "team"}, "seconds": 7.993700273800641e-05}
+{"i": 45, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "cobalt", "pull_number": 53, "owner": "team"}, "seconds": 7.760399603284895e-05}
+{"i": 46, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "cobalt"}, "seconds": 8.7396998424083e-05}
+{"i": 46, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "cobalt"}, "seconds": 8.641199383419007e-05}
+{"i": 46, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "cobalt"}, "seconds": 7.579100201837718e-05}
+{"i": 47, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 8.055500802583992e-05}
+{"i": 47, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 7.570999150630087e-05}
+{"i": 47, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 7.48009915696457e-05}
+{"i": 48, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.51320005999878e-05}
+{"i": 48, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 5.8726000133901834e-05}
+{"i": 48, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 5.758999031968415e-05}
+{"i": 49, "mode": "pipeline", "stages": [], "terminal": "error", "error": "This Jira action is unavailable. No changes were made.", "seconds": 0.00023851900186855346}
+{"i": 49, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "This Jira action is unavailable. No changes were made.", "seconds": 0.0001066330005414784}
+{"i": 49, "mode": "heuristic", "stages": [], "terminal": "error", "error": "This Jira action is unavailable. No changes were made.", "seconds": 8.376900223083794e-05}
+{"i": 50, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.366100569721311e-05}
+{"i": 50, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.45849941065535e-05}
+{"i": 50, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 5.818999488838017e-05}
+{"i": 51, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1674"}, "seconds": 0.0001169580064015463}
+{"i": 51, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1674"}, "seconds": 0.00011036999057978392}
+{"i": 51, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1674"}, "seconds": 0.00010428800305817276}
+{"i": 52, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1674"}, "seconds": 0.0001365409989375621}
+{"i": 52, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1674"}, "seconds": 0.00012135400902479887}
+{"i": 52, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1674"}, "seconds": 0.0001180019899038598}
+{"i": 53, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1674", "body": "Review pine configuration."}, "seconds": 0.006819332003942691}
+{"i": 53, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.01754815099411644}
+{"i": 53, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1674", "body": "Review pine configuration."}, "seconds": 0.024323057994479313}
+{"i": 54, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit pine checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.024888405998353846}
+{"i": 54, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit pine checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.007500323001295328}
+{"i": 54, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.018338559006224386}
+{"i": 55, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "pine", "pull_number": 56, "owner": "team"}, "seconds": 0.00012129099923186004}
+{"i": 55, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "pine", "pull_number": 56, "owner": "team"}, "seconds": 8.104099833872169e-05}
+{"i": 55, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "pine", "pull_number": 56, "owner": "team"}, "seconds": 8.687999797984958e-05}
+{"i": 56, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "pine"}, "seconds": 8.536000677850097e-05}
+{"i": 56, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "pine"}, "seconds": 7.662799907848239e-05}
+{"i": 56, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "pine"}, "seconds": 7.393599662464112e-05}
+{"i": 57, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 7.866800297051668e-05}
+{"i": 57, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 7.427000673487782e-05}
+{"i": 57, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 7.285700121428818e-05}
+{"i": 58, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 8.553799125365913e-05}
+{"i": 58, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.504298653453588e-05}
+{"i": 58, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.703300459776074e-05}
+{"i": 59, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 0.0003630239953054115}
+{"i": 59, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 8.811299630906433e-05}
+{"i": 59, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 7.870799163356423e-05}
+{"i": 60, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.503899930976331e-05}
+{"i": 60, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.811700586695224e-05}
+{"i": 60, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.296100036706775e-05}
+{"i": 61, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1681"}, "seconds": 0.00012170299305580556}
+{"i": 61, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1681"}, "seconds": 0.00012826500460505486}
+{"i": 61, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1681"}, "seconds": 0.00010743900202214718}
+{"i": 62, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1681"}, "seconds": 0.00013108199345879257}
+{"i": 62, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1681"}, "seconds": 0.00012819199764635414}
+{"i": 62, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1681"}, "seconds": 0.00013029100955463946}
+{"i": 63, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1681", "body": "Review mercury configuration."}, "seconds": 0.006822734998422675}
+{"i": 63, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1681", "body": "Review mercury configuration."}, "seconds": 0.024460057000396773}
+{"i": 63, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.01785264599311631}
+{"i": 64, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit mercury checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.00808478299586568}
+{"i": 64, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit mercury checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.027998047007713467}
+{"i": 64, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.02159743099764455}
+{"i": 65, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "mercury", "pull_number": 59, "owner": "team"}, "seconds": 0.00012827300815843046}
+{"i": 65, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "mercury", "pull_number": 59, "owner": "team"}, "seconds": 0.00010765899787656963}
+{"i": 65, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "mercury", "pull_number": 59, "owner": "team"}, "seconds": 0.00013245700392872095}
+{"i": 66, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "mercury"}, "seconds": 0.00013809700612910092}
+{"i": 66, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "mercury"}, "seconds": 0.0001397339947288856}
+{"i": 66, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "mercury"}, "seconds": 0.0001328790094703436}
+{"i": 67, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 0.00012431999493855983}
+{"i": 67, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 0.0001223680010298267}
+{"i": 67, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 0.0001307039929088205}
+{"i": 68, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00011855000047944486}
+{"i": 68, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00011902900587301701}
+{"i": 68, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00012094200064893812}
+{"i": 69, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Use an issue from the selected Jira project.", "seconds": 0.0002576849947217852}
+{"i": 69, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Use an issue from the selected Jira project.", "seconds": 0.0002069000038318336}
+{"i": 69, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Use an issue from the selected Jira project.", "seconds": 0.0002108779881382361}
+{"i": 70, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00011046600411646068}
+{"i": 70, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00010035300510935485}
+{"i": 70, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00010141399980057031}
+{"i": 71, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1688"}, "seconds": 0.0001903869997477159}
+{"i": 71, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1688"}, "seconds": 0.0001768689980963245}
+{"i": 71, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1688"}, "seconds": 0.00024267799744848162}
+{"i": 72, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1688"}, "seconds": 0.011452325998106971}
+{"i": 72, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1688"}, "seconds": 0.028149334990303032}
+{"i": 72, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.02033740800106898}
+{"i": 73, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1688", "body": "Review fjord configuration."}, "seconds": 0.007531112001743168}
+{"i": 73, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.02106555899081286}
+{"i": 73, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1688", "body": "Review fjord configuration."}, "seconds": 0.027600145011092536}
+{"i": 74, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit fjord checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.028697311005089432}
+{"i": 74, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit fjord checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.007248592999530956}
+{"i": 74, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.021748136001406237}
+{"i": 75, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "fjord", "pull_number": 62, "owner": "team"}, "seconds": 0.0001145209971582517}
+{"i": 75, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "fjord", "pull_number": 62, "owner": "team"}, "seconds": 0.00014280900359153748}
+{"i": 75, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "fjord", "pull_number": 62, "owner": "team"}, "seconds": 0.0001460350031265989}
+{"i": 76, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "fjord"}, "seconds": 0.00013420799223240465}
+{"i": 76, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "fjord"}, "seconds": 0.00014660900342278183}
+{"i": 76, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "fjord"}, "seconds": 0.00012989800598006696}
+{"i": 77, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 0.00013386100181378424}
+{"i": 77, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 0.00013107899576425552}
+{"i": 77, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 0.00013603499974124134}
+{"i": 78, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00010740400466602296}
+{"i": 78, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00016213599883485585}
+{"i": 78, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00010174399358220398}
+{"i": 79, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 0.00015795799845363945}
+{"i": 79, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 0.00013295399548951536}
+{"i": 79, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 0.000136009999550879}
+{"i": 80, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00011626401101239026}
+{"i": 80, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 9.774300269782543e-05}
+{"i": 80, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00011079300020355731}
+{"i": 81, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1695"}, "seconds": 0.00016380198940169066}
+{"i": 81, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1695"}, "seconds": 0.00015614600852131844}
+{"i": 81, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1695"}, "seconds": 0.00014540199481416494}
+{"i": 82, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1695"}, "seconds": 0.00021131199900992215}
+{"i": 82, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1695"}, "seconds": 0.00017450300219934434}
+{"i": 82, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1695"}, "seconds": 0.00024802799453027546}
+{"i": 83, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1695", "body": "Review sable configuration."}, "seconds": 0.007262340004672296}
+{"i": 83, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.020499792997725308}
+{"i": 83, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1695", "body": "Review sable configuration."}, "seconds": 0.02696839300915599}
+{"i": 84, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit sable checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.006814491003751755}
+{"i": 84, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.020880882002529688}
+{"i": 84, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit sable checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.027234275999944657}
+{"i": 85, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "sable", "pull_number": 65, "owner": "team"}, "seconds": 0.00010326498886570334}
+{"i": 85, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "sable", "pull_number": 65, "owner": "team"}, "seconds": 8.040800457820296e-05}
+{"i": 85, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "sable", "pull_number": 65, "owner": "team"}, "seconds": 7.605100108776242e-05}
+{"i": 86, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "sable"}, "seconds": 8.364299719687551e-05}
+{"i": 86, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "sable"}, "seconds": 8.249600068666041e-05}
+{"i": 86, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "sable"}, "seconds": 8.299299224745482e-05}
+{"i": 87, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 8.381898805964738e-05}
+{"i": 87, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 7.754900434520096e-05}
+{"i": 87, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "assigned", "owner": "team"}, "seconds": 7.613700290676206e-05}
+{"i": 88, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.805200246162713e-05}
+{"i": 88, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 5.977399996481836e-05}
+{"i": 88, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 5.8712001191452146e-05}
+{"i": 89, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Which GitHub pull requests would you like to see? GitHub issues are unavailable here. Choose a view below.", "seconds": 0.0005039919924456626}
+{"i": 89, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Which GitHub pull requests would you like to see? GitHub issues are unavailable here. Choose a view below.", "seconds": 7.296900730580091e-05}
+{"i": 89, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Which GitHub pull requests would you like to see? GitHub issues are unavailable here. Choose a view below.", "seconds": 6.43030070932582e-05}
+{"i": 90, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 7.137999637052417e-05}
+{"i": 90, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.500199378933758e-05}
+{"i": 90, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 6.301299436017871e-05}
+{"i": 91, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1702"}, "seconds": 0.00011509899923112243}
+{"i": 91, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1702"}, "seconds": 0.0001139149972004816}
+{"i": 91, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1702"}, "seconds": 0.00014152200310491025}
+{"i": 92, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1702"}, "seconds": 0.0001409899996360764}
+{"i": 92, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1702"}, "seconds": 0.00013561399828176945}
+{"i": 92, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1702"}, "seconds": 0.00013193399354349822}
+{"i": 93, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1702", "body": "Review kudu configuration."}, "seconds": 0.028932828005054034}
+{"i": 93, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1702", "body": "Review kudu configuration."}, "seconds": 0.007270811009220779}
+{"i": 93, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.021097755001392215}
+{"i": 94, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit kudu checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.028747563002980314}
+{"i": 94, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit kudu checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.007151415993575938}
+{"i": 94, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.022065687997383066}
+{"i": 95, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "kudu", "pull_number": 68, "owner": "team"}, "seconds": 0.00014610799553338438}
+{"i": 95, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "kudu", "pull_number": 68, "owner": "team"}, "seconds": 0.00013931399735156447}
+{"i": 95, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "kudu", "pull_number": 68, "owner": "team"}, "seconds": 0.00014182001177687198}
+{"i": 96, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "kudu"}, "seconds": 0.00011963400174863636}
+{"i": 96, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "kudu"}, "seconds": 0.00013724601012654603}
+{"i": 96, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "kudu"}, "seconds": 0.00016282900469377637}
+{"i": 97, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 0.00012129300739616156}
+{"i": 97, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 0.00013945400132797658}
+{"i": 97, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "required", "owner": "team"}, "seconds": 0.0001541199890198186}
+{"i": 98, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00013619099627248943}
+{"i": 98, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00012242200318723917}
+{"i": 98, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.0001507480046711862}
+{"i": 99, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.00010970400762744248}
+{"i": 99, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.00019011800759471953}
+{"i": 99, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Specify one Jira issue in the selected project, for example 'Show comments on ABC-123'.", "seconds": 0.00016187400615308434}
+{"i": 100, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00011776399333029985}
+{"i": 100, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.000114002003101632}
+{"i": 100, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00010953799937851727}
+{"i": 101, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1709"}, "seconds": 0.00019172199245076627}
+{"i": 101, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1709"}, "seconds": 0.00022717200045008212}
+{"i": 101, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1709"}, "seconds": 0.00017828898853622377}
+{"i": 102, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1709"}, "seconds": 0.00026171399804297835}
+{"i": 102, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1709"}, "seconds": 0.0002306400128873065}
+{"i": 102, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1709"}, "seconds": 0.0002225359930889681}
+{"i": 103, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1709", "body": "Review panda configuration."}, "seconds": 0.0074333130032755435}
+{"i": 103, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1709", "body": "Review panda configuration."}, "seconds": 0.027099034006823786}
+{"i": 103, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.017494924992206506}
+{"i": 104, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.01908270899730269}
+{"i": 104, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit panda checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.028986755991354585}
+{"i": 104, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit panda checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.006602577996090986}
+{"i": 105, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "panda", "pull_number": 71, "owner": "team"}, "seconds": 0.00012989000242669135}
+{"i": 105, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "panda", "pull_number": 71, "owner": "team"}, "seconds": 0.00010382200707681477}
+{"i": 105, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "panda", "pull_number": 71, "owner": "team"}, "seconds": 0.000159756003995426}
+{"i": 106, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "panda"}, "seconds": 0.00015702600649092346}
+{"i": 106, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "panda"}, "seconds": 0.00011398700007703155}
+{"i": 106, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "panda"}, "seconds": 0.00011468298907857388}
+{"i": 107, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 0.00011606900079641491}
+{"i": 107, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 0.0001186789886560291}
+{"i": 107, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "requested", "owner": "team"}, "seconds": 0.00012706599954981357}
+{"i": 108, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00010397098958492279}
+{"i": 108, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00010298800771124661}
+{"i": 108, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 0.00010016499436460435}
+{"i": 109, "mode": "heuristic", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 0.00013436900917440653}
+{"i": 109, "mode": "no_mapper", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 0.00013310099893715233}
+{"i": 109, "mode": "pipeline", "stages": [], "terminal": "error", "error": "Use one GitHub filter, such as 'List PRs requiring review', 'Which PRs need my review?' or 'List open PRs in owner/repo'.", "seconds": 0.00013085699174553156}
+{"i": 110, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00011469499440863729}
+{"i": 110, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00010118600039277226}
+{"i": 110, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "jira", "seconds": 0.00010136999480891973}
+{"i": 111, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1716"}, "seconds": 0.00017444600234739482}
+{"i": 111, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1716"}, "seconds": 0.00016478700854349881}
+{"i": 111, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues:search", "body": {"issue_id": "KAN-1716"}, "seconds": 0.0001690540084382519}
+{"i": 112, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1716"}, "seconds": 0.00021565599308814853}
+{"i": 112, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1716"}, "seconds": 0.00024103900068439543}
+{"i": 112, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:list", "body": {"issue_id": "KAN-1716"}, "seconds": 0.00021188700338825583}
+{"i": 113, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1716", "body": "Review skylark configuration."}, "seconds": 0.028656784998020157}
+{"i": 113, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.01840908000303898}
+{"i": 113, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues/comments:add", "body": {"issue_id": "KAN-1716", "body": "Review skylark configuration."}, "seconds": 0.006934597011422738}
+{"i": 114, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.017854366000392474}
+{"i": 114, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit skylark checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.006744657992385328}
+{"i": 114, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "route", "type": "route", "endpoint": "/jira/issues:create", "body": {"summary": "Revisit skylark checklist", "issuetype": "task", "project": "KAN"}, "seconds": 0.0249672770005418}
+{"i": 115, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "skylark", "pull_number": 74, "owner": "team"}, "seconds": 0.00010363099863752723}
+{"i": 115, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "skylark", "pull_number": 74, "owner": "team"}, "seconds": 0.00011121699935756624}
+{"i": 115, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:get", "body": {"repo": "skylark", "pull_number": 74, "owner": "team"}, "seconds": 7.76899978518486e-05}
+{"i": 116, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "skylark"}, "seconds": 8.522000280208886e-05}
+{"i": 116, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "skylark"}, "seconds": 8.814300235826522e-05}
+{"i": 116, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "owner": "team", "repo": "skylark"}, "seconds": 7.640499097760767e-05}
+{"i": 117, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 8.454298949800432e-05}
+{"i": 117, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 7.816500146873295e-05}
+{"i": 117, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "endpoint": "/github/pulls:list", "body": {"state": "open", "pull_filter": "authored", "owner": "team"}, "seconds": 7.736700354143977e-05}
+{"i": 118, "mode": "pipeline", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 7.364200428128242e-05}
+{"i": 118, "mode": "heuristic", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 7.198599632829428e-05}
+{"i": 118, "mode": "no_mapper", "stages": [], "terminal": "route", "type": "route", "shortcut": "calendar", "seconds": 6.502600444946438e-05}
+{"i": 119, "mode": "no_mapper", "terminal": "abstain", "seconds": 0.017858443010482006}
+{"i": 119, "mode": "heuristic", "stages": ["bert", "mapper"], "terminal": "error", "error": "Specify one Jira request with a title, search term or issue key. For a comment use 'Comment on PROJECT-123: Your text'. No changes were made.", "seconds": 0.0069032509927637875}
+{"i": 119, "mode": "pipeline", "stages": ["bert", "mapper"], "terminal": "error", "error": "Use one issue from this project, then a colon and the exact comment. Try `Comment on KAN-123: Ready for review.` No changes were made.", "seconds": 0.02395675500156358}

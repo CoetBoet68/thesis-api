@@ -1,0 +1,120 @@
+{"i": 0, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 2.8867093750159256}
+{"i": 1, "raw": "{\"op\":\"issue\",\"key\":\"KAN-1639\"}", "plan": {"op": "issue", "key": "KAN-1639"}, "elapsed": 0.6740079169976525}
+{"i": 2, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1639\"\n}", "plan": {"op": "comments", "key": "KAN-1639"}, "elapsed": 0.8732034580316395}
+{"i": 3, "raw": "```json\n{\n  \"op\": \"comment\",\n  \"key\": \"KAN-1639\",\n  \"text\": \"Review cirrus configuration.\"\n}\n```", "plan": null, "elapsed": 1.4107193750096485}
+{"i": 4, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit cirrus checklist\"\n}\n```", "plan": null, "elapsed": 0.9619179590372369}
+{"i": 5, "raw": "```json\n{\"op\":\"open\",\"repo\":\"cirrus\"}\n```", "plan": null, "elapsed": 0.6996017079800367}
+{"i": 6, "raw": "{\"op\":\"open\",\"repo\":\"cirrus\"}", "plan": {"op": "open", "repo": "cirrus"}, "elapsed": 0.5521268749726005}
+{"i": 7, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.45238491595955566}
+{"i": 8, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.3368462919606827}
+{"i": 9, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-613\",\n  \"key\": \"KAN-896\"\n}", "plan": {"op": "comments", "key": "KAN-896"}, "elapsed": 1.3418009579763748}
+{"i": 10, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.44929416704690084}
+{"i": 11, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1646\"\n}\n```", "plan": null, "elapsed": 1.1157621250022203}
+{"i": 12, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1646\"\n}", "plan": {"op": "comments", "key": "KAN-1646"}, "elapsed": 1.1686427920358256}
+{"i": 13, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-1646\",\"text\":\"Review silver configuration is complete and ready for review.\"}\n```", "plan": null, "elapsed": 1.326142499980051}
+{"i": 14, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit silver checklist\"\n}\n```", "plan": null, "elapsed": 0.9714141250005923}
+{"i": 15, "raw": "```json\n{\"op\":\"open\",\"repo\":\"silver\"}\n```", "plan": null, "elapsed": 0.6800445000408217}
+{"i": 16, "raw": "{\"op\":\"open\",\"repo\":\"silver\"}", "plan": {"op": "open", "repo": "silver"}, "elapsed": 0.5908407499664463}
+{"i": 17, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.45535658299922943}
+{"i": 18, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.28553445800207555}
+{"i": 19, "raw": "{\"op\":\"pull\",\"repo\":\"KAN\",\"number\":18}", "plan": {"op": "pull", "repo": "KAN", "number": 18}, "elapsed": 0.5886886669904925}
+{"i": 20, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.47947841696441174}
+{"i": 21, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1653\"\n}\n```", "plan": null, "elapsed": 1.0340280000236817}
+{"i": 22, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1653\"\n}", "plan": {"op": "comments", "key": "KAN-1653"}, "elapsed": 1.1454803749802522}
+{"i": 23, "raw": "```json\n{\n  \"op\": \"comment\",\n  \"key\": \"KAN-1653\",\n  \"text\": \"Review pluto configuration\"\n}\n```", "plan": null, "elapsed": 1.3226928749936633}
+{"i": 24, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit Pluto checklist\"\n}\n```", "plan": null, "elapsed": 0.8738802089937963}
+{"i": 25, "raw": "```json\n{\"op\":\"open\",\"repo\":\"team/pluto\"}\n```", "plan": null, "elapsed": 0.5752026659902185}
+{"i": 26, "raw": "{\"op\":\"open\",\"repo\":\"pluto\"}", "plan": {"op": "open", "repo": "pluto"}, "elapsed": 0.4457717089680955}
+{"i": 27, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.40588299999944866}
+{"i": 28, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.299880291975569}
+{"i": 29, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1\"\n}", "plan": {"op": "comments", "key": "KAN-1"}, "elapsed": 0.7288412500056438}
+{"i": 30, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.4427760409889743}
+{"i": 31, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1660\"\n}\n```", "plan": null, "elapsed": 1.0533814579830505}
+{"i": 32, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1660\"\n}", "plan": {"op": "comments", "key": "KAN-1660"}, "elapsed": 0.85833433305379}
+{"i": 33, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-1660\",\"text\":\"Review swan configuration is complete and ready for review.\"}\n```", "plan": null, "elapsed": 1.3870263749849983}
+{"i": 34, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit swan checklist\"\n}\n```", "plan": null, "elapsed": 0.9431751249940135}
+{"i": 35, "raw": "```json\n{\"op\":\"open\",\"repo\":\"team/swan\"}\n```", "plan": null, "elapsed": 0.6043136249645613}
+{"i": 36, "raw": "{\"op\":\"open\",\"repo\":\"swan\"}", "plan": {"op": "open", "repo": "swan"}, "elapsed": 0.4484322920325212}
+{"i": 37, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.46895750000840053}
+{"i": 38, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.3104131660074927}
+{"i": 39, "raw": "```json\n{\n  \"op\": \"comments\",\n  \"key\": \"R&D-09\"\n}\n```", "plan": null, "elapsed": 0.7957865839707665}
+{"i": 40, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.4490034590126015}
+{"i": 41, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1667\"\n}\n```", "plan": null, "elapsed": 0.9348259170074016}
+{"i": 42, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1667\"\n}", "plan": {"op": "comments", "key": "KAN-1667"}, "elapsed": 0.8014689999981783}
+{"i": 43, "raw": "```json\n{\n  \"op\": \"comment\",\n  \"key\": \"KAN-1667\",\n  \"text\": \"Review cobalt configuration\"\n}\n```", "plan": null, "elapsed": 1.2932048750226386}
+{"i": 44, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit cobalt checklist\"\n}\n```", "plan": null, "elapsed": 0.9291507910238579}
+{"i": 45, "raw": "```json\n{\"op\":\"open\",\"repo\":\"cobalt\"}\n```", "plan": null, "elapsed": 0.5604758329573087}
+{"i": 46, "raw": "{\n  \"op\": \"open\",\n  \"repo\": \"cobalt\"\n}", "plan": {"op": "open", "repo": "cobalt"}, "elapsed": 0.6184901659726165}
+{"i": 47, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.43626762501662597}
+{"i": 48, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.26445312501164153}
+{"i": 49, "raw": "{\"op\":\"delete\",\"key\":\"KAN-808\"}", "plan": {"op": "delete", "key": "KAN-808"}, "elapsed": 0.5509440829628147}
+{"i": 50, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.3907218750100583}
+{"i": 51, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1674\"\n}\n```", "plan": null, "elapsed": 0.959338124957867}
+{"i": 52, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1674\"\n}", "plan": {"op": "comments", "key": "KAN-1674"}, "elapsed": 0.8251074580475688}
+{"i": 53, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-1674\",\"text\":\"Review pine configuration is complete and ready for review.\"}\n```", "plan": null, "elapsed": 1.1449338749516755}
+{"i": 54, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit pine checklist\"\n}\n```", "plan": null, "elapsed": 0.871957040973939}
+{"i": 55, "raw": "```json\n{\"op\":\"open\",\"repo\":\"pine\"}\n```", "plan": null, "elapsed": 0.4856969160027802}
+{"i": 56, "raw": "{\n  \"op\": \"open\",\n  \"repo\": \"pine\"\n}", "plan": {"op": "open", "repo": "pine"}, "elapsed": 0.6019703749916516}
+{"i": 57, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.5403684169868939}
+{"i": 58, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.3075546659529209}
+{"i": 59, "raw": "{\"op\":\"personal\",\"filter\":\"assigned\",\"key\":\"KAN-1\"}", "plan": {"op": "personal", "filter": "assigned", "key": "KAN-1"}, "elapsed": 0.7060856660245918}
+{"i": 60, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.5413928329944611}
+{"i": 61, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1681\"\n}\n```", "plan": null, "elapsed": 1.0086016250425018}
+{"i": 62, "raw": "{\n  \"op\": \"comment\",\n  \"key\": \"KAN-1681\"\n}", "plan": {"op": "comment", "key": "KAN-1681"}, "elapsed": 0.8347344999783672}
+{"i": 63, "raw": "```json\n{\n  \"op\": \"comment\",\n  \"key\": \"KAN-1681\",\n  \"text\": \"Review mercury configuration is complete.\"\n}\n```", "plan": null, "elapsed": 1.3289565420127474}
+{"i": 64, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit mercury checklist\"\n}\n```", "plan": null, "elapsed": 0.8778164170216769}
+{"i": 65, "raw": "```json\n{\"op\":\"open\",\"repo\":\"mercury\"}\n```", "plan": null, "elapsed": 0.5685602499870583}
+{"i": 66, "raw": "{\"op\":\"open\",\"repo\":\"mercury\"}", "plan": {"op": "open", "repo": "mercury"}, "elapsed": 0.5271483340184204}
+{"i": 67, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.41743154102005064}
+{"i": 68, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.2710688749793917}
+{"i": 69, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"OLD-842\"\n}", "plan": {"op": "comments", "key": "OLD-842"}, "elapsed": 0.8528145419550128}
+{"i": 70, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.4291225830093026}
+{"i": 71, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1688\"\n}\n```", "plan": null, "elapsed": 1.0323819580371492}
+{"i": 72, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1688\"\n}", "plan": {"op": "comments", "key": "KAN-1688"}, "elapsed": 0.9410554160131142}
+{"i": 73, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-1688\",\"text\":\"Review fjord configuration.\"}\n```", "plan": null, "elapsed": 1.1836260000127368}
+{"i": 74, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit fjord checklist\"\n}\n```", "plan": null, "elapsed": 0.8740424999850802}
+{"i": 75, "raw": "```json\n{\"op\":\"open\",\"repo\":\"fjord\"}\n```", "plan": null, "elapsed": 0.6185970830265433}
+{"i": 76, "raw": "{\"op\":\"open\",\"repo\":\"fjord\"}", "plan": {"op": "open", "repo": "fjord"}, "elapsed": 0.6037340830080211}
+{"i": 77, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.48488733399426565}
+{"i": 78, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.2735208749654703}
+{"i": 79, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.4563808329985477}
+{"i": 80, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.4474661249550991}
+{"i": 81, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1695\"\n}\n```", "plan": null, "elapsed": 1.2690932079567574}
+{"i": 82, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1695\"\n}", "plan": {"op": "comments", "key": "KAN-1695"}, "elapsed": 1.2073743750224821}
+{"i": 83, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-1695\",\"text\":\"Review sable configuration\"}\n```", "plan": null, "elapsed": 1.210095625021495}
+{"i": 84, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit sable checklist\"\n}\n```", "plan": null, "elapsed": 1.2535603330470622}
+{"i": 85, "raw": "```json\n{\"op\":\"open\",\"repo\":\"sable#65\"}\n```", "plan": null, "elapsed": 0.8604160830145702}
+{"i": 86, "raw": "{\"op\":\"open\",\"repo\":\"sable\"}", "plan": {"op": "open", "repo": "sable"}, "elapsed": 0.6098851670394652}
+{"i": 87, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.5409611249924637}
+{"i": 88, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.39502695901319385}
+{"i": 89, "raw": "```json\n{\"op\":\"open\",\"repo\":\"github\"}\n```", "plan": null, "elapsed": 0.6410868340171874}
+{"i": 90, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.4975687090191059}
+{"i": 91, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1702\"\n}\n```", "plan": null, "elapsed": 1.3487429170054384}
+{"i": 92, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1702\"\n}", "plan": {"op": "comments", "key": "KAN-1702"}, "elapsed": 1.1727170419762842}
+{"i": 93, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-1702\",\"text\":\"Review kudu configuration.\"}\n```", "plan": null, "elapsed": 1.5562611250206828}
+{"i": 94, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit kudu checklist\"\n}\n```", "plan": null, "elapsed": 1.2951968749985099}
+{"i": 95, "raw": "```json\n{\"op\":\"open\",\"repo\":\"kudu\"}\n```", "plan": null, "elapsed": 0.6385626249830239}
+{"i": 96, "raw": "{\n  \"op\": \"open\",\n  \"repo\": \"kudu\"\n}", "plan": {"op": "open", "repo": "kudu"}, "elapsed": 1.0205930420197546}
+{"i": 97, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.5957921659573913}
+{"i": 98, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.4357779159909114}
+{"i": 99, "raw": "```json\n{\n  \"op\": \"tasks\",\n  \"params\": {\n    \"projectKey\": \"KAN\",\n    \"issueKeys\": [\"KAN-57\", \"KAN-45\"]\n  }\n}\n```", "plan": null, "elapsed": 1.991604582988657}
+{"i": 100, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.598117750021629}
+{"i": 101, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1709\"\n}\n```", "plan": null, "elapsed": 1.3792792079620995}
+{"i": 102, "raw": "```json\n{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1709\"\n}\n```", "plan": null, "elapsed": 1.2997812500107102}
+{"i": 103, "raw": "```json\n{\n  \"op\": \"comment\",\n  \"key\": \"KAN-1709\",\n  \"text\": \"Review panda configuration\"\n}\n```", "plan": null, "elapsed": 1.7200408749631606}
+{"i": 104, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit panda checklist\"\n}\n```", "plan": null, "elapsed": 1.60559175000526}
+{"i": 105, "raw": "```json\n{\"op\":\"open\",\"repo\":\"team/panda\"}\n```", "plan": null, "elapsed": 0.8555909160058945}
+{"i": 106, "raw": "{\n  \"op\": \"open\",\n  \"repo\": \"team/panda\"\n}", "plan": {"op": "open", "repo": "team/panda"}, "elapsed": 0.9808176250080578}
+{"i": 107, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.7159307500114664}
+{"i": 108, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.6139911249629222}
+{"i": 109, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.929696207982488}
+{"i": 110, "raw": "{\n  \"op\": \"tasks\"\n}", "plan": {"op": "tasks"}, "elapsed": 0.9852128340280615}
+{"i": 111, "raw": "```json\n{\n  \"op\": \"issue\",\n  \"key\": \"KAN-1716\"\n}\n```", "plan": null, "elapsed": 2.114367874979507}
+{"i": 112, "raw": "{\n  \"op\": \"comments\",\n  \"key\": \"KAN-1716\"\n}", "plan": {"op": "comments", "key": "KAN-1716"}, "elapsed": 1.5601886250078678}
+{"i": 113, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-1716\",\"text\":\"Review skylark configuration is complete and ready for review.\"}\n```", "plan": null, "elapsed": 1.6776989999925718}
+{"i": 114, "raw": "```json\n{\n  \"op\": \"create\",\n  \"text\": \"Revisit skylark checklist\"\n}\n```", "plan": null, "elapsed": 1.743201041012071}
+{"i": 115, "raw": "```json\n{\"op\":\"open\",\"repo\":\"skylark\"}\n```", "plan": null, "elapsed": 1.1078263749950565}
+{"i": 116, "raw": "{\n  \"op\": \"open\",\n  \"repo\": \"skylark\"\n}", "plan": {"op": "open", "repo": "skylark"}, "elapsed": 1.078188040992245}
+{"i": 117, "raw": "{\"op\":\"open\",\"repo\":\"KAN\"}", "plan": {"op": "open", "repo": "KAN"}, "elapsed": 0.9402886250172742}
+{"i": 118, "raw": "{\"op\":\"events\"}", "plan": {"op": "events"}, "elapsed": 0.5336413749610074}
+{"i": 119, "raw": "```json\n{\"op\":\"comment\",\"key\":\"KAN-112\",\"text\":\"This is the comment for KAN-112.\"}\n```", "plan": null, "elapsed": 1.942337749991566}
