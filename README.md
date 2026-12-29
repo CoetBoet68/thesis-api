@@ -1,5 +1,7 @@
 # thesis-api
 
+[Reproduce the thesis results](evaluation/README.md)
+
 The workspace backend uses this private FastAPI service to call GitHub, Jira and Google Calendar. Each request uses one signed-in user's OAuth token and selected resource. There are no shared provider accounts, anonymous reads or unprefixed provider routes.
 
 ## Local development
